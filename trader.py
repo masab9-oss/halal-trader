@@ -49,23 +49,36 @@ def win_rate(m):
     return str(wins) + " wins out of " + str(len(done))
 
 # ---------- HALAL CHECK ----------
-def halal(sym):
-    info = yf.Ticker(sym).info
+# Returns (status, reason). status: True = halal, False = not halal,
+# None = data not available (we do NOT sell or buy on missing data).
+def halal_check(sym):
+    try:
+        info = yf.Ticker(sym).info
+    except Exception as e:
+        return None, "could not get company data (" + str(e)[:60] + ")"
     ind = (str(info.get("sector", "")) + " " + str(info.get("industry", ""))).lower()
     if any(w in ind for w in HARAM_WORDS):
-        return False
+        return False, "business type not allowed: " + ind.strip()
     cap = info.get("marketCap") or 0
     if cap <= 0:
-        return False
-    if (info.get("totalDebt") or 0) / cap >= 0.33:
-        return False
-    if (info.get("totalCash") or 0) / cap >= 0.33:
-        return False
-    return IMPURE.get(sym, 100) < 5
+        return None, "market cap data missing"
+    debt = (info.get("totalDebt") or 0) / cap
+    if debt >= 0.33:
+        return False, "debt too high: " + format(debt * 100, ".1f") + "% of market cap"
+    cash = (info.get("totalCash") or 0) / cap
+    if cash >= 0.33:
+        return False, "cash too high: " + format(cash * 100, ".1f") + "% of market cap"
+    imp = IMPURE.get(sym, 100)
+    if imp >= 5:
+        return False, "impure income too high: " + str(imp) + "%"
+    return True, "passed (debt " + format(debt * 100, ".1f") + "%, cash " + format(cash * 100, ".1f") + "%)"
 
 # ---------- CHART STUDY ----------
 def study(sym):
-    px = yf.Ticker(sym).history(period="6mo")["Close"]
+    try:
+        px = yf.Ticker(sym).history(period="6mo")["Close"]
+    except Exception:
+        return None
     if len(px) < 50:
         return None
     last = float(px.iloc[-1])
@@ -126,7 +139,15 @@ def main():
     # SELL: real held shares only, never short
     for sym, p in positions.items():
         pl = float(p.unrealized_plpc)
-        if pl >= TAKE_PROFIT or pl <= -STOP_LOSS or not halal(sym):
+        ok, why = halal_check(sym)
+        reason = None
+        if pl >= TAKE_PROFIT:
+            reason = "take-profit reached"
+        elif pl <= -STOP_LOSS:
+            reason = "stop-loss reached"
+        elif ok is False:
+            reason = "no longer halal: " + why
+        if reason:
             client.submit_order(MarketOrderRequest(symbol=sym, qty=float(p.qty),
                 side=OrderSide.SELL, time_in_force=TimeInForce.DAY))
             for t in reversed(mem["trades"]):
@@ -135,20 +156,35 @@ def main():
                     t["sold_on"] = str(datetime.date.today())
                     break
             tg("SOLD " + sym + " | result " + format(pl * 100, ".2f") + "% | $"
-               + format(float(p.unrealized_pl), ".2f"))
+               + format(float(p.unrealized_pl), ".2f") + " | reason: " + reason)
+        else:
+            tg("HOLD " + sym + " | now " + format(pl * 100, ".2f") + "% | no sell signal yet")
 
     # BUY: study, ask Claude, remember
     invested = sum(float(p.market_value) for p in positions.values())
     room = min(BUDGET - invested, float(acct.cash))
     for sym in UNIVERSE:
-        if sym in positions or room < 5 or not halal(sym):
+        if sym in positions:
+            tg(sym + ": SKIPPED. Already holding it.")
+            continue
+        if room < 5:
+            tg(sym + ": SKIPPED. Budget used up (room $" + format(room, ".2f") + ").")
+            continue
+        ok, why = halal_check(sym)
+        if ok is not True:
+            tg(sym + ": SKIPPED. Halal check: " + why)
             continue
         data = study(sym)
         if not data:
+            tg(sym + ": SKIPPED. Not enough chart data.")
             continue
-        d = decide(sym, data, mem)
+        try:
+            d = decide(sym, data, mem)
+        except Exception as e:
+            tg(sym + ": SKIPPED. Claude answer problem: " + str(e)[:100])
+            continue
         tg(sym + ": " + d["action"] + " (confidence " + str(d["confidence"]) + "), loss risk "
-           + d["loss_risk"] + ", profit chance " + d["profit_chance"] + ". " + d["reason"])
+           + d["loss_risk"] + ", profit chance " + d["profit_chance"] + ". Reason: " + d["reason"])
         if d["action"] == "BUY" and d["confidence"] >= MIN_CONFIDENCE and d["loss_risk"] != "HIGH":
             amt = round(min(room, BUDGET * MAX_PER_STOCK), 2)
             client.submit_order(MarketOrderRequest(symbol=sym, notional=amt,
@@ -157,6 +193,9 @@ def main():
                 "amount": amt, "chart": data, "claude_reason": d["reason"], "result_pct": None})
             tg("BOUGHT $" + str(amt) + " of " + sym)
             room -= amt
+        else:
+            tg(sym + ": NOT BOUGHT. Confidence or risk did not meet our rules (need confidence "
+               + str(MIN_CONFIDENCE) + "+ and loss risk not HIGH).")
 
     if datetime.date.today().weekday() == 4:
         weekly_review(mem)
