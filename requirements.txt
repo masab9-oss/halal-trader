@@ -1,0 +1,4 @@
+alpaca-py
+yfinance
+requests
+pandas
