@@ -1,0 +1,42 @@
+name: Halal Trader
+
+on:
+  schedule:
+    - cron: "0 15 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Run trader
+        env:
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          CLAUDE_KEY: ${{ secrets.CLAUDE_KEY }}
+        run: python trader.py
+
+      - name: Save memory
+        run: |
+          if [ -f trade_memory.json ]; then
+            git config user.name "trader-bot"
+            git config user.email "trader-bot@users.noreply.github.com"
+            git add trade_memory.json
+            git diff --cached --quiet || (git commit -m "update memory" && git push)
+          fi
