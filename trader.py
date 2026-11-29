@@ -15,11 +15,21 @@ BUDGET = 100.0
 PAPER = True
 MODEL = "claude-haiku-5-5"
 MEMORY_FILE = "trade_memory.json"
-TAKE_PROFIT = 0.015
-STOP_LOSS = 0.01
+TAKE_PROFIT = 0.04             # sell at +4%
+STOP_LOSS = 0.02               # cut the loss at -2% (we aim to win 2x what we risk)
 MAX_PER_STOCK = 0.25          # up to 4 different stocks, spread the risk
 SHORTLIST = 6                 # only the 6 strongest charts go to Claude (keeps API cost low)
-MIN_CONFIDENCE = 65
+MIN_CONFIDENCE = 70
+HELD = []
+RULES = (
+    "Trading rulebook (risk management first):\n"
+    "1. Protect capital: never risk more than 2% on a trade; cut losses quickly, let winners run.\n"
+    "2. Only buy with the trend: price above its 20 and 50 day averages; never catch a falling knife.\n"
+    "3. Reward must be at least 2x the risk (we sell at +4% or -2%).\n"
+    "4. Avoid very jumpy stocks (daily swing above 3%) and stocks that just jumped more than 15% in 5 days (chasing).\n"
+    "5. Avoid buying right before earnings or big news when unsure; when in doubt, WAIT. Missing a trade costs nothing.\n"
+    "6. Spread risk across different sectors; do not hold several stocks that move together.\n"
+    "7. Learn from the record: if a pattern lost money before, do not repeat it.\n")
 IMPURE = {"AAPL": 3.5}        # known impure-income % (overrides the automatic estimate)
 # Big, liquid companies to watch. Each one must still pass the halal check every day.
 WATCH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "TSLA", "AVGO", "ADBE", "CRM", "AMD", "QCOM",
@@ -149,6 +159,7 @@ def decide(sym, data, mem):
         "Past record: " + win_rate(mem) + "\n"
         "Recent trades: " + json.dumps(mem["trades"][-8:]) + "\n"
         "Lessons learned so far: " + json.dumps(mem["lessons"][-5:]) + "\n\n"
+        + RULES + "\nCurrently held: " + ", ".join(HELD) + "\n"
         "Decide if we should BUY now. Think about the risk of loss and the chance of profit, "
         "and avoid repeating past mistakes. Reply ONLY as JSON with keys: "
         "action (BUY or WAIT), confidence (0-100), loss_risk (LOW, MEDIUM or HIGH), "
@@ -175,6 +186,7 @@ def main():
     mem = load_memory()
     acct = client.get_account()
     positions = {p.symbol: p for p in client.get_all_positions()}
+    HELD[:] = list(positions)
 
     # SELL: real held shares only, never short
     for sym, p in positions.items():
