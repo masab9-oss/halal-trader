@@ -2,8 +2,7 @@ name: Halal Trader
 
 on:
   schedule:
-    - cron: "0 15 * * 1-5"    # after US market opens
-    - cron: "30 19 * * 1-5"   # before close: check take-profit / stop-loss again
+    - cron: "35 14-20 * * 1-5"   # every hour while the US market is open (7 runs a day)
   workflow_dispatch:
 
 permissions:
