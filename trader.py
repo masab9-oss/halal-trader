@@ -17,10 +17,48 @@ MODEL = "claude-haiku-5-5"
 MEMORY_FILE = "trade_memory.json"
 TAKE_PROFIT = 0.015
 STOP_LOSS = 0.01
-MAX_PER_STOCK = 0.5
+MAX_PER_STOCK = 0.25          # up to 4 different stocks, spread the risk
+SHORTLIST = 6                 # only the 6 strongest charts go to Claude (keeps API cost low)
 MIN_CONFIDENCE = 65
-IMPURE = {"AAPL": 3.5}
-UNIVERSE = [s for s, v in IMPURE.items() if v < 5]
+IMPURE = {"AAPL": 3.5}        # known impure-income % (overrides the automatic estimate)
+# Big, liquid companies to watch. Each one must still pass the halal check every day.
+WATCH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "TSLA", "AVGO", "ADBE", "CRM", "AMD", "QCOM",
+         "TXN", "INTC", "CSCO", "NOW", "INTU", "AMAT", "LRCX", "KLAC", "ASML", "ADI", "MU", "PANW", "ANET",
+         "JNJ", "LLY", "MRK", "PFE", "TMO", "DHR", "ISRG", "ABT", "MDT", "NKE", "HD", "LOW", "PG", "PEP",
+         "CAT", "DE", "HON", "LIN", "XOM", "CVX"]
+
+
+def impure_pct(sym):
+    """Interest income as % of revenue from the latest yearly report (None if unknown)."""
+    if sym in IMPURE:
+        return IMPURE[sym]
+    try:
+        fin = yf.Ticker(sym).financials
+        rev = float(fin.loc["Total Revenue"].iloc[0])
+        ii = 0.0
+        for k in ("Interest Income", "Interest Income Non Operating"):
+            if k in fin.index:
+                v = float(fin.loc[k].iloc[0])
+                if v == v:
+                    ii = max(ii, v)
+        return round(ii / rev * 100, 2) if rev > 0 else None
+    except Exception:
+        return None
+
+
+def shortlist(skip):
+    """Strongest healthy charts first: above 20 and 50 day averages, rising over 20 days,
+    not crashed (within 25% of the 6-month high)."""
+    good = []
+    for s in WATCH:
+        if s in skip:
+            continue
+        d = study(s)
+        if d and d["above_20d_avg"] and d["above_50d_avg"] and d["change_20d_pct"] > 0 \
+                and d["drop_from_6m_high_pct"] > -25:
+            good.append((d["change_20d_pct"], s))
+    good.sort(reverse=True)
+    return [s for _, s in good[:SHORTLIST]]
 HARAM_WORDS = ["alcohol", "brewers", "wineries", "distillers", "tobacco",
                "gambling", "casinos", "banks", "credit services",
                "insurance", "mortgage", "capital markets", "asset management"]
@@ -68,7 +106,9 @@ def halal_check(sym):
     cash = (info.get("totalCash") or 0) / cap
     if cash >= 0.33:
         return False, "cash too high: " + format(cash * 100, ".1f") + "% of market cap"
-    imp = IMPURE.get(sym, 100)
+    imp = impure_pct(sym)
+    if imp is None:
+        return None, "impure income data missing"
     if imp >= 5:
         return False, "impure income too high: " + str(imp) + "%"
     return True, "passed (debt " + format(debt * 100, ".1f") + "%, cash " + format(cash * 100, ".1f") + "%)"
@@ -163,7 +203,9 @@ def main():
     # BUY: study, ask Claude, remember
     invested = sum(float(p.market_value) for p in positions.values())
     room = min(BUDGET - invested, float(acct.cash))
-    for sym in UNIVERSE:
+    picks = shortlist(set(positions))
+    tg("Today's shortlist (strongest charts): " + (", ".join(picks) or "none"))
+    for sym in picks:
         if sym in positions:
             tg(sym + ": SKIPPED. Already holding it.")
             continue
