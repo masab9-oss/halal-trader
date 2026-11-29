@@ -152,15 +152,29 @@ def ask_claude(prompt):
               "messages": [{"role": "user", "content": prompt}]}, timeout=60)
     return r.json()["content"][0]["text"]
 
+def headlines(sym):
+    """Up to 5 latest news titles for the stock (empty if none)."""
+    try:
+        out = []
+        for item in (yf.Ticker(sym).news or [])[:5]:
+            c = item.get("content") or item
+            if c.get("title"):
+                out.append(c["title"])
+        return out
+    except Exception:
+        return []
+
+
 def decide(sym, data, mem):
     prompt = (
         "You are a careful paper-trading assistant for a halal, long-only, cash-only account.\n"
         "Stock: " + sym + "\nChart facts: " + json.dumps(data) + "\n"
+        "Latest news headlines: " + json.dumps(headlines(sym)) + "\n"
         "Past record: " + win_rate(mem) + "\n"
         "Recent trades: " + json.dumps(mem["trades"][-8:]) + "\n"
         "Lessons learned so far: " + json.dumps(mem["lessons"][-5:]) + "\n\n"
         + RULES + "\nCurrently held: " + ", ".join(HELD) + "\n"
-        "Decide if we should BUY now. Think about the risk of loss and the chance of profit, "
+        "Decide if we should BUY now. Think about the risk of loss and the chance of profit, and about the news (skip on bad news), "
         "and avoid repeating past mistakes. Reply ONLY as JSON with keys: "
         "action (BUY or WAIT), confidence (0-100), loss_risk (LOW, MEDIUM or HIGH), "
         "profit_chance (LOW, MEDIUM or HIGH), reason (one short sentence).")
