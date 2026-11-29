@@ -1,70 +1,69 @@
-"""Backtest of the trader's chart rules on the last 2 years (no AI, no real orders).
-Rules: buy when price is above its 20 and 50 day averages, rising over 20 days, within 25% of the
-6-month high, daily swing under 3%, not up more than 15% in 5 days; sell at +4% or -2%.
+"""Weekly backtest of the trader's chart rules (no AI, no real orders), on ~6 years split into
+periods, with intraday stops/targets and 0.1% cost per trade. Rules = the live agent's rules:
+trend + momentum filters, S&P 500 above its 50-day average, stop = 1.5 x ATR, target = 2 x stop.
 Sends a short summary to Telegram."""
 import ast
 import os
 import re
 
+import pandas as pd
 import requests
 import yfinance as yf
 
 WATCH = ast.literal_eval(re.search(r"WATCH = (\[.*?\])", open("trader.py").read(), re.S).group(1))
+ATR_K, RR, COST = 1.5, 2.0, 0.001
 
-TP, SL = 0.04, 0.02
 
-
-def run(sym):
-    px = yf.Ticker(sym).history(period="2y")["Close"]
-    wins = losses = 0
-    total = 0.0
-    i, n = 130, len(px)
+def trades(px, spy, spy50):
+    c, h, l = px["Close"], px["High"], px["Low"]
+    ma20, ma50, hi = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(126).max()
+    vol = c.pct_change().rolling(20).std()
+    tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    atr = tr.rolling(14).mean() / c
+    out, i, n = [], 130, len(c)
     while i < n - 1:
-        w = px.iloc[: i + 1]
-        last = float(w.iloc[-1])
-        ret = w.pct_change().dropna()
-        ok = (last > w.tail(20).mean() and last > w.tail(50).mean()
-              and last > float(w.iloc[-21]) and last / float(w.tail(126).max()) > 0.75
-              and float(ret.tail(20).std()) < 0.03 and last / float(w.iloc[-6]) < 1.15)
+        d, last = c.index[i], c.iloc[i]
+        ok = (last > ma20.iloc[i] and last > ma50.iloc[i] and last > c.iloc[i - 20] and last / hi.iloc[i] > 0.75
+              and vol.iloc[i] < 0.03 and last / c.iloc[i - 5] < 1.15 and d in spy.index and spy[d] > spy50[d])
         if not ok:
             i += 1
             continue
-        j = i + 1
+        s = max(0.015, ATR_K * atr.iloc[i])
+        stop, target, j, ex = last * (1 - s), last * (1 + RR * s), i + 1, None
         while j < n:
-            ch = float(px.iloc[j]) / last - 1
-            if ch >= TP or ch <= -SL:
+            if l.iloc[j] <= stop:
+                ex = stop
+                break
+            if h.iloc[j] >= target:
+                ex = target
                 break
             j += 1
-        if j >= n:
+        if ex is None:
             break
-        ch = float(px.iloc[j]) / last - 1
-        total += ch
-        wins, losses = (wins + 1, losses) if ch > 0 else (wins, losses + 1)
+        out.append((d.year, ex / last - 1 - COST))
         i = j + 1
-    return wins, losses, total
+    return out
 
 
 def main():
-    W = L = 0
-    T = 0.0
-    best = []
+    data = yf.download(WATCH + ["SPY"], period="6y", auto_adjust=True, progress=False, group_by="ticker")
+    spy = data["SPY"]["Close"].dropna()
+    spy50 = spy.rolling(50).mean()
+    rows = []
     for s in WATCH:
         try:
-            w, l, t = run(s)
+            rows += [(s, y, r) for y, r in trades(data[s][["High", "Low", "Close"]].dropna(), spy, spy50)]
         except Exception as e:  # noqa: BLE001
             print(s, "failed", e)
-            continue
-        W, L, T = W + w, L + l, T + t
-        if w + l:
-            best.append((t, s, w, l))
-    best.sort(reverse=True)
-    trades = W + L
-    msg = (f"Backtest (2 saal, sirf chart rules, {len(WATCH)} stocks):\n"
-           f"Trades: {trades}, jeet: {W}, haar: {L}, jeet ki sharah: {W / trades * 100:.0f}%\n"
-           f"Har trade ka ausat: {T / trades * 100:.2f}%\n"
-           f"Sab se achhe: " + ", ".join(f"{s} ({t * 100:.0f}%)" for t, s, _, _ in best[:5]) + "\n"
-           f"Sab se bure: " + ", ".join(f"{s} ({t * 100:.0f}%)" for t, s, _, _ in best[-5:]) + "\n"
-           "Note: purana data mustaqbil ki guarantee nahi.") if trades else "Backtest: koi trade nahi bani."
+    df = pd.DataFrame(rows, columns=["s", "y", "r"])
+    lines = ["Backtest (6 saal, 45 stocks, sirf chart rules, fees ke baad):"]
+    for y in sorted(df.y.unique()):
+        x = df[df.y == y].r
+        lines.append(f"{y}: {len(x)} trades, jeet {(x > 0).mean() * 100:.0f}%, ausat {x.mean() * 100:+.2f}%")
+    x = df.r
+    lines.append(f"Kul: {len(x)} trades, jeet {(x > 0).mean() * 100:.0f}%, ausat {x.mean() * 100:+.2f}% har trade")
+    lines.append("Note: purana data mustaqbil ki guarantee nahi.")
+    msg = "\n".join(lines)
     print(msg)
     tok, chat = os.environ.get("TG_TOKEN"), os.environ.get("TG_CHAT_ID")
     if tok and chat:

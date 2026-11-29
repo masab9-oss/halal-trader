@@ -15,19 +15,24 @@ BUDGET = 100.0
 PAPER = True
 MODEL = "claude-haiku-5-5"
 MEMORY_FILE = "trade_memory.json"
-TAKE_PROFIT = 0.04             # sell at +4%
-STOP_LOSS = 0.02               # cut the loss at -2% (we aim to win 2x what we risk)
+TAKE_PROFIT = 0.04             # fallback target if a trade has no own target
+STOP_LOSS = 0.02               # fallback stop if a trade has no own stop
+ATR_K = 1.5                    # stop = 1.5 x the stock's average daily range (ATR) - tested best on 2021-2026 data
+RR = 2.0                       # target = 2 x the stop (win twice what we risk)
+RISK_PER_TRADE = 0.01          # never lose more than ~1% of the budget on one trade
+VERBOSE = datetime.datetime.utcnow().hour <= 14   # full Telegram details only on the first run of the day
 MAX_PER_STOCK = 0.25          # up to 4 different stocks, spread the risk
 SHORTLIST = 6                 # only the 6 strongest charts go to Claude (keeps API cost low)
 MIN_CONFIDENCE = 70
 HELD = []
 RULES = (
     "Trading rulebook (risk management first):\n"
-    "1. Protect capital: never risk more than 2% on a trade; cut losses quickly, let winners run.\n"
+    "1. Protect capital: never risk more than 1% of the budget on a trade; cut losses quickly, let winners run.\n"
     "2. Only buy with the trend: price above its 20 and 50 day averages; never catch a falling knife.\n"
-    "3. Reward must be at least 2x the risk (we sell at +4% or -2%).\n"
+    "3. Reward must be at least 2x the risk (stop = 1.5x the stock's daily range, target = 2x the stop).\n"
     "4. Avoid very jumpy stocks (daily swing above 3%) and stocks that just jumped more than 15% in 5 days (chasing).\n"
-    "5. Avoid buying right before earnings or big news when unsure; when in doubt, WAIT. Missing a trade costs nothing.\n"
+    "5. Never buy within 5 days before earnings; avoid big uncertain news; when in doubt, WAIT. Missing a trade costs nothing.\n"
+    "8. Prefer companies with growing revenue and healthy profit margins.\n"
     "6. Spread risk across different sectors; do not hold several stocks that move together.\n"
     "7. Learn from the record: if a pattern lost money before, do not repeat it.\n")
 IMPURE = {"AAPL": 3.5}        # known impure-income % (overrides the automatic estimate)
@@ -80,6 +85,11 @@ def tg(msg):
     except Exception as e:
         print("telegram error", e)
 
+def tg_info(msg):
+    """Routine details: only on the first run of the day (buys, sells and errors always go out)."""
+    if VERBOSE:
+        tg(msg)
+
 # ---------- MEMORY ----------
 def load_memory():
     if os.path.exists(MEMORY_FILE):
@@ -124,9 +134,48 @@ def halal_check(sym):
     return True, "passed (debt " + format(debt * 100, ".1f") + "%, cash " + format(cash * 100, ".1f") + "%)"
 
 # ---------- CHART STUDY ----------
+def atr_pct(df):
+    """Average daily range of the last 14 days, as % of price."""
+    import pandas as pd
+    c = df["Close"]
+    tr = pd.concat([df["High"] - df["Low"], (df["High"] - c.shift()).abs(), (df["Low"] - c.shift()).abs()], axis=1).max(axis=1)
+    return round(float(tr.tail(14).mean() / c.iloc[-1]) * 100, 2)
+
+
+def market_ok():
+    """Whole-market filter: only buy when the S&P 500 (SPY) is above its 50-day average."""
+    try:
+        s = yf.Ticker("SPY").history(period="1y")["Close"]
+        avg = float(s.tail(50).mean())
+        return bool(float(s.iloc[-1]) > avg), round((float(s.iloc[-1]) / avg - 1) * 100, 2)
+    except Exception:
+        return True, None
+
+
+def earnings_soon(sym, days=5):
+    try:
+        cal = yf.Ticker(sym).calendar or {}
+        dates = cal.get("Earnings Date") or []
+        today = datetime.date.today()
+        return any(0 <= (d - today).days <= days for d in dates if isinstance(d, datetime.date))
+    except Exception:
+        return False
+
+
+def fundamentals(sym):
+    try:
+        i = yf.Ticker(sym).info
+        g = lambda k: None if i.get(k) is None else round(float(i[k]) * 100, 1)
+        return {"revenue_growth_pct": g("revenueGrowth"), "earnings_growth_pct": g("earningsGrowth"),
+                "profit_margin_pct": g("profitMargins"), "sector": i.get("sector")}
+    except Exception:
+        return {}
+
+
 def study(sym):
     try:
-        px = yf.Ticker(sym).history(period="6mo")["Close"]
+        df = yf.Ticker(sym).history(period="1y")
+        px = df["Close"]
     except Exception:
         return None
     if len(px) < 50:
@@ -140,7 +189,8 @@ def study(sym):
         "above_20d_avg": bool(last > px.tail(20).mean()),
         "above_50d_avg": bool(last > px.tail(50).mean()),
         "daily_swing_pct": round(float(ret.tail(20).std()) * 100, 2),
-        "drop_from_6m_high_pct": round((last / float(px.max()) - 1) * 100, 2),
+        "drop_from_6m_high_pct": round((last / float(px.tail(126).max()) - 1) * 100, 2),
+        "atr_pct": atr_pct(df),
     }
 
 # ---------- CLAUDE THINKS ----------
@@ -170,6 +220,7 @@ def decide(sym, data, mem):
         "You are a careful paper-trading assistant for a halal, long-only, cash-only account.\n"
         "Stock: " + sym + "\nChart facts: " + json.dumps(data) + "\n"
         "Latest news headlines: " + json.dumps(headlines(sym)) + "\n"
+        "Company numbers: " + json.dumps(fundamentals(sym)) + "\n"
         "Past record: " + win_rate(mem) + "\n"
         "Recent trades: " + json.dumps(mem["trades"][-8:]) + "\n"
         "Lessons learned so far: " + json.dumps(mem["lessons"][-5:]) + "\n\n"
@@ -195,7 +246,7 @@ def weekly_review(mem):
 def main():
     client = TradingClient(ALPACA_KEY, ALPACA_SECRET, paper=PAPER)
     if not client.get_clock().is_open:
-        tg("Market is closed today. No trades.")
+        tg_info("Market is closed today. No trades.")
         return
     mem = load_memory()
     acct = client.get_account()
@@ -207,9 +258,12 @@ def main():
         pl = float(p.unrealized_plpc)
         ok, why = halal_check(sym)
         reason = None
-        if pl >= TAKE_PROFIT:
+        open_t = next((t for t in reversed(mem["trades"]) if t["symbol"] == sym and t.get("result_pct") is None), {})
+        tp = open_t.get("target_pct", TAKE_PROFIT)
+        sl = open_t.get("stop_pct", STOP_LOSS)
+        if pl >= tp:
             reason = "take-profit reached"
-        elif pl <= -STOP_LOSS:
+        elif pl <= -sl:
             reason = "stop-loss reached"
         elif ok is False:
             reason = "no longer halal: " + why
@@ -220,55 +274,68 @@ def main():
                 if t["symbol"] == sym and t.get("result_pct") is None:
                     t["result_pct"] = round(pl * 100, 2)
                     t["sold_on"] = str(datetime.date.today())
+                    t["exit_reason"] = reason
                     break
             tg("SOLD " + sym + " | result " + format(pl * 100, ".2f") + "% | $"
                + format(float(p.unrealized_pl), ".2f") + " | reason: " + reason)
         else:
-            tg("HOLD " + sym + " | now " + format(pl * 100, ".2f") + "% | no sell signal yet")
+            tg_info("HOLD " + sym + " | now " + format(pl * 100, ".2f") + "% | no sell signal yet")
 
     # BUY: study, ask Claude, remember
     invested = sum(float(p.market_value) for p in positions.values())
     room = min(BUDGET - invested, float(acct.cash))
-    picks = shortlist(set(positions))
-    tg("Today's shortlist (strongest charts): " + (", ".join(picks) or "none"))
+    mk_ok, mk = market_ok()
+    picks = shortlist(set(positions)) if mk_ok else []
+    if not mk_ok:
+        tg_info("Market weak (S&P 500 " + str(mk) + "% vs its 50-day average): no new buys this hour.")
+    tg_info("Today's shortlist (strongest charts): " + (", ".join(picks) or "none"))
     for sym in picks:
         if sym in positions:
-            tg(sym + ": SKIPPED. Already holding it.")
+            tg_info(sym + ": SKIPPED. Already holding it.")
             continue
         if room < 5:
-            tg(sym + ": SKIPPED. Budget used up (room $" + format(room, ".2f") + ").")
+            tg_info(sym + ": SKIPPED. Budget used up (room $" + format(room, ".2f") + ").")
             continue
         ok, why = halal_check(sym)
         if ok is not True:
-            tg(sym + ": SKIPPED. Halal check: " + why)
+            tg_info(sym + ": SKIPPED. Halal check: " + why)
             continue
         data = study(sym)
         if not data:
-            tg(sym + ": SKIPPED. Not enough chart data.")
+            tg_info(sym + ": SKIPPED. Not enough chart data.")
+            continue
+        if earnings_soon(sym):
+            tg_info(sym + ": SKIPPED. Earnings report within 5 days (too risky).")
             continue
         try:
             d = decide(sym, data, mem)
         except Exception as e:
-            tg(sym + ": SKIPPED. Claude answer problem: " + str(e)[:100])
+            tg_info(sym + ": SKIPPED. Claude answer problem: " + str(e)[:100])
             continue
-        tg(sym + ": " + d["action"] + " (confidence " + str(d["confidence"]) + "), loss risk "
+        tg_info(sym + ": " + d["action"] + " (confidence " + str(d["confidence"]) + "), loss risk "
            + d["loss_risk"] + ", profit chance " + d["profit_chance"] + ". Reason: " + d["reason"])
         if d["action"] == "BUY" and d["confidence"] >= MIN_CONFIDENCE and d["loss_risk"] != "HIGH":
-            amt = round(min(room, BUDGET * MAX_PER_STOCK), 2)
+            stop_pct = max(0.015, ATR_K * data["atr_pct"] / 100)
+            target_pct = RR * stop_pct
+            amt = round(min(room, BUDGET * MAX_PER_STOCK, BUDGET * RISK_PER_TRADE / stop_pct), 2)
+            if amt < 5:
+                tg_info(sym + ": SKIPPED. Position would be too small.")
+                continue
             client.submit_order(MarketOrderRequest(symbol=sym, notional=amt,
                 side=OrderSide.BUY, time_in_force=TimeInForce.DAY))
             mem["trades"].append({"symbol": sym, "bought_on": str(datetime.date.today()),
-                "amount": amt, "chart": data, "claude_reason": d["reason"], "result_pct": None})
-            tg("BOUGHT $" + str(amt) + " of " + sym)
+                "amount": amt, "chart": data, "claude_reason": d["reason"], "result_pct": None,
+                "stop_pct": round(stop_pct, 4), "target_pct": round(target_pct, 4), "market_vs_50d_pct": mk})
+            tg("BOUGHT $" + str(amt) + " of " + sym + " | stop -" + format(stop_pct * 100, ".1f") + "% | target +" + format(target_pct * 100, ".1f") + "%")
             room -= amt
         else:
-            tg(sym + ": NOT BOUGHT. Confidence or risk did not meet our rules (need confidence "
+            tg_info(sym + ": NOT BOUGHT. Confidence or risk did not meet our rules (need confidence "
                + str(MIN_CONFIDENCE) + "+ and loss risk not HIGH).")
 
     if datetime.date.today().weekday() == 4:
         weekly_review(mem)
     save_memory(mem)
-    tg("Daily report: account value $" + format(float(acct.equity), ",.2f")
+    tg_info("Daily report: account value $" + format(float(acct.equity), ",.2f")
        + ". Record: " + win_rate(mem) + ". Purify dividends/gains with your scholar.")
 
 try:
