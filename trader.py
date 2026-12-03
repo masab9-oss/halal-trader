@@ -241,6 +241,19 @@ def ask_claude(prompt, max_tokens=200):
     return r.json()["content"][0]["text"]
 
 
+def headlines(sym):
+    """Up to 5 latest news titles for the stock (empty if none)."""
+    try:
+        out = []
+        for item in (yf.Ticker(sym).news or [])[:5]:
+            c = item.get("content") or item
+            if c.get("title"):
+                out.append(c["title"])
+        return out
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def ai_ok(mem, sym, f):
     """Second opinion from Claude, limited to MAX_AI_CALLS a day. Without calls left, rules decide."""
     if not CLAUDE_KEY or mem["today"]["ai_calls"] >= MAX_AI_CALLS:
@@ -249,6 +262,8 @@ def ai_ok(mem, sym, f):
     done = [t for t in mem["trades"] if t.get("result_pct") is not None][-10:]
     prompt = ("You are a careful intraday paper-trading assistant for a halal, long-only, cash-only account.\n"
               "Stock " + sym + ", 5-minute chart facts: " + json.dumps(f) + "\n"
+              "Latest news headlines: " + json.dumps(headlines(sym)) + "\n"
+              "If the news is bad or very uncertain (lawsuit, downgrade, earnings miss, big surprise), say WAIT.\n"
               "Last trades: " + json.dumps([{k: t.get(k) for k in ("symbol", "hour", "result_pct", "exit_reason")}
                                             for t in done]) + "\n"
               "Lessons: " + json.dumps([x["lesson"] for x in mem["lessons"][-5:]]) + "\n"
