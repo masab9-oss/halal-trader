@@ -1,4 +1,27 @@
 {
  "trades": [],
- "lessons": []
+ "lessons": [],
+ "days": [],
+ "open": {},
+ "today": {
+  "date": "2026-12-03",
+  "realized": 0.0,
+  "ai_calls": 22,
+  "cooldown": {},
+  "universe": [
+   "TSLA",
+   "AVGO",
+   "TXN",
+   "CSCO",
+   "PANW",
+   "ANET",
+   "LLY",
+   "TMO",
+   "HD",
+   "LOW",
+   "PG",
+   "HON",
+   "LIN"
+  ]
+ }
 }
