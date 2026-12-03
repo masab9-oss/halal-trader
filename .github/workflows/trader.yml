@@ -34,6 +34,9 @@ jobs:
       - name: Install packages
         run: pip install -r requirements.txt
 
+      - name: Get latest memory
+        run: git pull --ff-only origin main || true
+
       - name: Run trader
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}

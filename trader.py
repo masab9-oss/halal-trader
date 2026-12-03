@@ -71,11 +71,14 @@ def tg(msg):
     log("TG:", msg.replace("\n", " | "))
     if not (TG_TOKEN and TG_CHAT_ID):
         return
-    try:
-        requests.post("https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage",
-                      data={"chat_id": TG_CHAT_ID, "text": msg}, timeout=10)
-    except Exception as e:  # noqa: BLE001
-        log("telegram error", e)
+    for attempt in range(3):
+        try:
+            requests.post("https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage",
+                          data={"chat_id": TG_CHAT_ID, "text": msg}, timeout=15)
+            return
+        except Exception as e:  # noqa: BLE001
+            log("telegram error", e)
+            time.sleep(3)
 
 
 # ---------- MEMORY ----------
@@ -238,7 +241,13 @@ def ask_claude(prompt, max_tokens=200):
                                "content-type": "application/json"},
                       json={"model": MODEL, "max_tokens": max_tokens,
                             "messages": [{"role": "user", "content": prompt}]}, timeout=60)
-    return r.json()["content"][0]["text"]
+    j = r.json()
+    # The answer can hold several blocks (e.g. thinking first): join only the text blocks.
+    text = "".join(b.get("text", "") for b in j.get("content", []) if b.get("type") == "text")
+    if not text:
+        raise RuntimeError("Claude gave no text: " + str(j.get("error") or j.get("stop_reason") or
+                                                         [b.get("type") for b in j.get("content", [])])[:150])
+    return text
 
 
 def headlines(sym):
@@ -275,7 +284,9 @@ def ai_ok(mem, sym, f):
         d = json.loads(t[t.index("{"): t.rindex("}") + 1])
         return d.get("action") == "BUY" and int(d.get("confidence", 0)) >= MIN_CONFIDENCE, d.get("reason", "")
     except Exception as e:  # noqa: BLE001
-        return False, "AI answer problem: " + str(e)[:60]
+        # A broken AI answer must not freeze trading: the chart rules alone decide (same risk limits).
+        log("AI problem, rules decide:", str(e)[:200])
+        return True, "rules only (AI problem)"
 
 
 def readiness(mem):
@@ -421,7 +432,7 @@ def look_for_buys(client, mem, positions, bars, now, acct):
         room -= amt
         tg("🟢 KHAREEDA (paper): " + s + " ke $" + format(amt, ".2f") + " ke shares, qeemat ~$" + str(f["price"])
            + ".\nKyun: chart upar ja raha hai, abhi naya high bana aur volume " + str(f["vol_ratio"]) + "x hai."
-           + (" AI: " + why if why and why != "rules only" else "")
+           + (" AI: " + why if why and not why.startswith("rules only") else "")
            + "\nAgar " + format(sp * 100, ".2f") + "% gira to bech dega (nuksan ~$" + format(amt * sp, ".2f")
            + "). Agar " + format(RR * sp * 100, ".2f") + "% barha to munafa le lega (~$" + format(amt * RR * sp, ".2f") + ").")
 
