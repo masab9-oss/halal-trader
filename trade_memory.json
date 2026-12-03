@@ -1,12 +1,19 @@
 {
  "trades": [],
  "lessons": [],
- "days": [],
+ "days": [
+  {
+   "date": "2026-12-03",
+   "trades": 0,
+   "wins": 0,
+   "pnl_usd": 0
+  }
+ ],
  "open": {},
  "today": {
   "date": "2026-12-03",
   "realized": 0.0,
-  "ai_calls": 22,
+  "ai_calls": 0,
   "cooldown": {},
   "universe": [
    "TSLA",
@@ -15,7 +22,6 @@
    "CSCO",
    "PANW",
    "ANET",
-   "LLY",
    "TMO",
    "HD",
    "LOW",
