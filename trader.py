@@ -1,48 +1,105 @@
-import json, os, requests, datetime
+"""Halal paper-trading agent (intraday).
+
+One run = one "shift". It waits for the US market to open, then every TICK_SEC seconds it:
+  1. checks open positions and sells on stop / target / trailing stop / end of day,
+  2. looks for new halal long-only setups on 5-minute bars and buys small amounts,
+  3. writes every finished trade to trade_memory.json so the agent learns from it.
+At 15:50 New York time it sells everything (no overnight risk) and writes a daily report + lesson.
+
+PAPER ONLY. Long only, cash only, no shorting, halal stocks only.
+"""
+import datetime as dt
+import json
+import os
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+import requests
 import yfinance as yf
+from alpaca.data.enums import DataFeed
+from alpaca.data.historical import StockHistoricalDataClient
+from alpaca.data.requests import StockBarsRequest
+from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
 from alpaca.trading.client import TradingClient
-from alpaca.trading.requests import MarketOrderRequest
 from alpaca.trading.enums import OrderSide, TimeInForce
+from alpaca.trading.requests import MarketOrderRequest
 
 # Keys come from GitHub Secrets, nothing is written here
 ALPACA_KEY = os.environ["ALPACA_KEY"]
 ALPACA_SECRET = os.environ["ALPACA_SECRET"]
-TG_TOKEN = os.environ["TG_TOKEN"]
-TG_CHAT_ID = os.environ["TG_CHAT_ID"]
-CLAUDE_KEY = os.environ["CLAUDE_KEY"]
-BUDGET = 100.0
+TG_TOKEN = os.environ.get("TG_TOKEN", "")
+TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "")
+CLAUDE_KEY = os.environ.get("CLAUDE_KEY", "")
 
-PAPER = True
+PAPER = True                   # NEVER change. Real money is not allowed in this repo.
 MODEL = "claude-haiku-5-5"
 MEMORY_FILE = "trade_memory.json"
-TAKE_PROFIT = 0.04             # fallback target if a trade has no own target
-STOP_LOSS = 0.02               # fallback stop if a trade has no own stop
-ATR_K = 1.5                    # stop = 1.5 x the stock's average daily range (ATR) - tested best on 2021-2026 data
-RR = 2.0                       # target = 2 x the stop (win twice what we risk)
-RISK_PER_TRADE = 0.01          # never lose more than ~1% of the budget on one trade
-VERBOSE = datetime.datetime.utcnow().hour <= 14   # full Telegram details only on the first run of the day
-MAX_PER_STOCK = 0.25          # up to 4 different stocks, spread the risk
-SHORTLIST = 6                 # only the 6 strongest charts go to Claude (keeps API cost low)
-MIN_CONFIDENCE = 70
-HELD = []
-RULES = (
-    "Trading rulebook (risk management first):\n"
-    "1. Protect capital: never risk more than 1% of the budget on a trade; cut losses quickly, let winners run.\n"
-    "2. Only buy with the trend: price above its 20 and 50 day averages; never catch a falling knife.\n"
-    "3. Reward must be at least 2x the risk (stop = 1.5x the stock's daily range, target = 2x the stop).\n"
-    "4. Avoid very jumpy stocks (daily swing above 3%) and stocks that just jumped more than 15% in 5 days (chasing).\n"
-    "5. Never buy within 5 days before earnings; avoid big uncertain news; when in doubt, WAIT. Missing a trade costs nothing.\n"
-    "8. Prefer companies with growing revenue and healthy profit margins.\n"
-    "6. Spread risk across different sectors; do not hold several stocks that move together.\n"
-    "7. Learn from the record: if a pattern lost money before, do not repeat it.\n")
+NY = ZoneInfo("America/New_York")
+
+BUDGET = 100.0                 # paper dollars the agent may use per day
+MAX_POSITIONS = 4              # at most 4 stocks at the same time
+MAX_PER_STOCK = 0.25           # at most $25 in one stock
+RISK_PER_TRADE = 0.01          # a stop-out should lose about $1 (1% of the budget)
+DAILY_LOSS_LIMIT = 0.03        # stop buying for the day after -$3 (3%)
+RR = 2.0                       # target = 2 x the stop
+MIN_STOP, MAX_STOP = 0.004, 0.015
+TICK_SEC = int(os.environ.get("TICK_SEC", "120"))
+RUN_MINUTES = int(os.environ.get("RUN_MINUTES", "330"))   # GitHub jobs may run at most 6 hours
+WAIT_FOR_OPEN_MIN = 65         # if the bell is further away than this, exit (saves minutes)
+ENTRY_START, ENTRY_END, FLAT_AT = dt.time(9, 45), dt.time(15, 15), dt.time(15, 50)
+COOLDOWN_MIN = 20              # after a losing trade, wait before trading that stock again
+MAX_AI_CALLS = 40              # Claude calls per day (keeps the API bill tiny)
+MIN_CONFIDENCE = 65
+
 IMPURE = {"AAPL": 3.5}        # known impure-income % (overrides the automatic estimate)
 # Big, liquid companies to watch. Each one must still pass the halal check every day.
 WATCH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "TSLA", "AVGO", "ADBE", "CRM", "AMD", "QCOM",
          "TXN", "INTC", "CSCO", "NOW", "INTU", "AMAT", "LRCX", "KLAC", "ASML", "ADI", "MU", "PANW", "ANET",
          "JNJ", "LLY", "MRK", "PFE", "TMO", "DHR", "ISRG", "ABT", "MDT", "NKE", "HD", "LOW", "PG", "PEP",
          "CAT", "DE", "HON", "LIN", "XOM", "CVX"]
+HARAM_WORDS = ["alcohol", "brewers", "wineries", "distillers", "tobacco",
+               "gambling", "casinos", "banks", "credit services",
+               "insurance", "mortgage", "capital markets", "asset management"]
 
 
+def log(*a):
+    print(dt.datetime.now(NY).strftime("%H:%M:%S"), *a, flush=True)
+
+
+def tg(msg):
+    log("TG:", msg.replace("\n", " | "))
+    if not (TG_TOKEN and TG_CHAT_ID):
+        return
+    try:
+        requests.post("https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage",
+                      data={"chat_id": TG_CHAT_ID, "text": msg}, timeout=10)
+    except Exception as e:  # noqa: BLE001
+        log("telegram error", e)
+
+
+# ---------- MEMORY ----------
+def load_memory():
+    m = json.load(open(MEMORY_FILE)) if os.path.exists(MEMORY_FILE) else {}
+    for k, v in (("trades", []), ("lessons", []), ("days", []), ("open", {}), ("today", {})):
+        m.setdefault(k, v)
+    return m
+
+
+def save_memory(m):
+    json.dump(m, open(MEMORY_FILE, "w"), indent=1)
+
+
+def today_str():
+    return str(dt.datetime.now(NY).date())
+
+
+def reset_day(mem):
+    if mem["today"].get("date") != today_str():
+        mem["today"] = {"date": today_str(), "realized": 0.0, "ai_calls": 0, "cooldown": {}, "universe": []}
+
+
+# ---------- HALAL CHECK ----------
 def impure_pct(sym):
     """Interest income as % of revenue from the latest yearly report (None if unknown)."""
     if sym in IMPURE:
@@ -57,62 +114,15 @@ def impure_pct(sym):
                 if v == v:
                     ii = max(ii, v)
         return round(ii / rev * 100, 2) if rev > 0 else None
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 
-def shortlist(skip):
-    """Strongest healthy charts first: above 20 and 50 day averages, rising over 20 days,
-    not crashed (within 25% of the 6-month high)."""
-    good = []
-    for s in WATCH:
-        if s in skip:
-            continue
-        d = study(s)
-        if d and d["above_20d_avg"] and d["above_50d_avg"] and d["change_20d_pct"] > 0 \
-                and d["drop_from_6m_high_pct"] > -25:
-            good.append((d["change_20d_pct"], s))
-    good.sort(reverse=True)
-    return [s for _, s in good[:SHORTLIST]]
-HARAM_WORDS = ["alcohol", "brewers", "wineries", "distillers", "tobacco",
-               "gambling", "casinos", "banks", "credit services",
-               "insurance", "mortgage", "capital markets", "asset management"]
-
-def tg(msg):
-    try:
-        requests.post("https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage",
-                      data={"chat_id": TG_CHAT_ID, "text": msg}, timeout=10)
-    except Exception as e:
-        print("telegram error", e)
-
-def tg_info(msg):
-    """Routine details: only on the first run of the day (buys, sells and errors always go out)."""
-    if VERBOSE:
-        tg(msg)
-
-# ---------- MEMORY ----------
-def load_memory():
-    if os.path.exists(MEMORY_FILE):
-        return json.load(open(MEMORY_FILE))
-    return {"trades": [], "lessons": []}
-
-def save_memory(m):
-    json.dump(m, open(MEMORY_FILE, "w"), indent=1)
-
-def win_rate(m):
-    done = [t for t in m["trades"] if t.get("result_pct") is not None]
-    if not done:
-        return "no finished trades yet"
-    wins = sum(1 for t in done if t["result_pct"] > 0)
-    return str(wins) + " wins out of " + str(len(done))
-
-# ---------- HALAL CHECK ----------
-# Returns (status, reason). status: True = halal, False = not halal,
-# None = data not available (we do NOT sell or buy on missing data).
 def halal_check(sym):
+    """(True/False/None, reason). None = data missing: we do not buy on missing data."""
     try:
         info = yf.Ticker(sym).info
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return None, "could not get company data (" + str(e)[:60] + ")"
     ind = (str(info.get("sector", "")) + " " + str(info.get("industry", ""))).lower()
     if any(w in ind for w in HARAM_WORDS):
@@ -131,215 +141,351 @@ def halal_check(sym):
         return None, "impure income data missing"
     if imp >= 5:
         return False, "impure income too high: " + str(imp) + "%"
-    return True, "passed (debt " + format(debt * 100, ".1f") + "%, cash " + format(cash * 100, ".1f") + "%)"
-
-# ---------- CHART STUDY ----------
-def atr_pct(df):
-    """Average daily range of the last 14 days, as % of price."""
-    import pandas as pd
-    c = df["Close"]
-    tr = pd.concat([df["High"] - df["Low"], (df["High"] - c.shift()).abs(), (df["Low"] - c.shift()).abs()], axis=1).max(axis=1)
-    return round(float(tr.tail(14).mean() / c.iloc[-1]) * 100, 2)
+    return True, "passed"
 
 
-def market_ok():
-    """Whole-market filter: only buy when the S&P 500 (SPY) is above its 50-day average."""
+def daily_trend_ok(sym):
+    """Only trade stocks whose daily chart is healthy (above 20 and 50 day averages, not crashed)."""
     try:
-        s = yf.Ticker("SPY").history(period="1y")["Close"]
-        avg = float(s.tail(50).mean())
-        return bool(float(s.iloc[-1]) > avg), round((float(s.iloc[-1]) / avg - 1) * 100, 2)
-    except Exception:
-        return True, None
-
-
-def earnings_soon(sym, days=5):
-    try:
-        cal = yf.Ticker(sym).calendar or {}
-        dates = cal.get("Earnings Date") or []
-        today = datetime.date.today()
-        return any(0 <= (d - today).days <= days for d in dates if isinstance(d, datetime.date))
-    except Exception:
+        px = yf.Ticker(sym).history(period="1y")["Close"]
+        if len(px) < 60:
+            return False
+        last = float(px.iloc[-1])
+        return last > px.tail(20).mean() and last > px.tail(50).mean() and last / float(px.tail(126).max()) > 0.75
+    except Exception:  # noqa: BLE001
         return False
 
 
-def fundamentals(sym):
-    try:
-        i = yf.Ticker(sym).info
-        g = lambda k: None if i.get(k) is None else round(float(i[k]) * 100, 1)
-        return {"revenue_growth_pct": g("revenueGrowth"), "earnings_growth_pct": g("earningsGrowth"),
-                "profit_margin_pct": g("profitMargins"), "sector": i.get("sector")}
-    except Exception:
-        return {}
+def build_universe(mem):
+    """Once per day: halal + healthy daily chart. Cached in memory for the rest of the day."""
+    if mem["today"].get("universe"):
+        return mem["today"]["universe"]
+    good, skipped = [], []
+    for s in WATCH:
+        ok, why = halal_check(s)
+        if ok is not True:
+            skipped.append(s + " (" + why[:40] + ")")
+            continue
+        if daily_trend_ok(s):
+            good.append(s)
+    mem["today"]["universe"] = good
+    log("halal skipped:", "; ".join(skipped))
+    tg("🕘 Market khul gaya. Aaj ye " + str(len(good)) + " halal companies dekhunga (inka chart bhi theek hai): "
+       + ", ".join(good) + ". Budget: $" + format(BUDGET, ".0f") + " (paper).")
+    return good
 
 
-def study(sym):
-    try:
-        df = yf.Ticker(sym).history(period="1y")
-        px = df["Close"]
-    except Exception:
+# ---------- INTRADAY DATA + SIGNAL ----------
+def get_bars(data, syms):
+    """Today's 5-minute bars (free IEX feed) as {symbol: DataFrame}."""
+    start = dt.datetime.combine(dt.datetime.now(NY).date(), dt.time(9, 30), NY)
+    req = StockBarsRequest(symbol_or_symbols=syms, timeframe=TimeFrame(5, TimeFrameUnit.Minute),
+                           start=start, feed=DataFeed.IEX)
+    df = data.get_stock_bars(req).df
+    out = {}
+    if df is None or df.empty:
+        return out
+    for s in syms:
+        try:
+            out[s] = df.xs(s, level=0)
+        except KeyError:
+            pass
+    return out
+
+
+def features(b):
+    """Numbers that describe the current 5-minute chart (None if not enough bars yet)."""
+    if b is None or len(b) < 8:
         return None
-    if len(px) < 50:
-        return None
-    last = float(px.iloc[-1])
-    ret = px.pct_change().dropna()
-    return {
-        "price": round(last, 2),
-        "change_5d_pct": round((last / float(px.iloc[-6]) - 1) * 100, 2),
-        "change_20d_pct": round((last / float(px.iloc[-21]) - 1) * 100, 2),
-        "above_20d_avg": bool(last > px.tail(20).mean()),
-        "above_50d_avg": bool(last > px.tail(50).mean()),
-        "daily_swing_pct": round(float(ret.tail(20).std()) * 100, 2),
-        "drop_from_6m_high_pct": round((last / float(px.tail(126).max()) - 1) * 100, 2),
-        "atr_pct": atr_pct(df),
-    }
+    c, h, l, v = b["close"], b["high"], b["low"], b["volume"]
+    tp = (h + l + c) / 3
+    vwap = float((tp * v).cumsum().iloc[-1] / max(float(v.cumsum().iloc[-1]), 1))
+    last = float(c.iloc[-1])
+    ema9 = float(c.ewm(span=9).mean().iloc[-1])
+    ema21 = float(c.ewm(span=21).mean().iloc[-1])
+    prev_high = float(h.iloc[-7:-1].max())
+    vol_ratio = float(v.iloc[-1] / max(float(v.iloc[:-1].mean()), 1))
+    atr5 = float((h - l).tail(12).mean() / last)
+    return {"price": round(last, 2), "dist_vwap_pct": round((last / vwap - 1) * 100, 2),
+            "ema_up": ema9 > ema21, "breakout": last > prev_high, "green": last > float(b["open"].iloc[-1]),
+            "vol_ratio": round(vol_ratio, 2), "atr5_pct": round(atr5 * 100, 3),
+            "day_change_pct": round((last / float(b["open"].iloc[0]) - 1) * 100, 2)}
 
-# ---------- CLAUDE THINKS ----------
-def ask_claude(prompt):
+
+def is_setup(f):
+    """Rule-based entry: trend up (above VWAP, fast avg above slow), fresh breakout with volume,
+    and not already stretched far above VWAP (chasing)."""
+    return (f and f["ema_up"] and f["breakout"] and f["green"] and 0 < f["dist_vwap_pct"] < 1.5
+            and f["vol_ratio"] >= 1.2)
+
+
+# ---------- LEARNING ----------
+def learned_block(mem, sym, hour):
+    """Simple lessons from the record: skip a stock or an hour that keeps losing."""
+    done = [t for t in mem["trades"][-300:] if t.get("result_pct") is not None]
+    st = [t["result_pct"] for t in done if t["symbol"] == sym]
+    if len(st) >= 4 and sum(1 for r in st if r > 0) / len(st) < 0.3:
+        return sym + " par record kharab (" + str(len(st)) + " trades)"
+    hr = [t["result_pct"] for t in done if t.get("hour") == hour]
+    if len(hr) >= 6 and sum(hr) / len(hr) < 0:
+        return str(hour) + " baje wale trades ausatan loss mein"
+    return None
+
+
+def ask_claude(prompt, max_tokens=200):
     r = requests.post("https://api.anthropic.com/v1/messages",
-        headers={"x-api-key": CLAUDE_KEY, "anthropic-version": "2023-06-01",
-                 "content-type": "application/json"},
-        json={"model": MODEL, "max_tokens": 500,
-              "messages": [{"role": "user", "content": prompt}]}, timeout=60)
+                      headers={"x-api-key": CLAUDE_KEY, "anthropic-version": "2023-06-01",
+                               "content-type": "application/json"},
+                      json={"model": MODEL, "max_tokens": max_tokens,
+                            "messages": [{"role": "user", "content": prompt}]}, timeout=60)
     return r.json()["content"][0]["text"]
 
-def headlines(sym):
-    """Up to 5 latest news titles for the stock (empty if none)."""
+
+def ai_ok(mem, sym, f):
+    """Second opinion from Claude, limited to MAX_AI_CALLS a day. Without calls left, rules decide."""
+    if not CLAUDE_KEY or mem["today"]["ai_calls"] >= MAX_AI_CALLS:
+        return True, "rules only"
+    mem["today"]["ai_calls"] += 1
+    done = [t for t in mem["trades"] if t.get("result_pct") is not None][-10:]
+    prompt = ("You are a careful intraday paper-trading assistant for a halal, long-only, cash-only account.\n"
+              "Stock " + sym + ", 5-minute chart facts: " + json.dumps(f) + "\n"
+              "Last trades: " + json.dumps([{k: t.get(k) for k in ("symbol", "hour", "result_pct", "exit_reason")}
+                                            for t in done]) + "\n"
+              "Lessons: " + json.dumps([x["lesson"] for x in mem["lessons"][-5:]]) + "\n"
+              "Small quick trade: stop about 1.5x the 5-min range, target 2x the stop, sold before close. "
+              "Avoid repeating past mistakes. Reply ONLY JSON: {\"action\":\"BUY\" or \"WAIT\", "
+              "\"confidence\":0-100, \"reason\":\"short\"}")
     try:
-        out = []
-        for item in (yf.Ticker(sym).news or [])[:5]:
-            c = item.get("content") or item
-            if c.get("title"):
-                out.append(c["title"])
-        return out
-    except Exception:
-        return []
+        t = ask_claude(prompt)
+        d = json.loads(t[t.index("{"): t.rindex("}") + 1])
+        return d.get("action") == "BUY" and int(d.get("confidence", 0)) >= MIN_CONFIDENCE, d.get("reason", "")
+    except Exception as e:  # noqa: BLE001
+        return False, "AI answer problem: " + str(e)[:60]
 
 
-def decide(sym, data, mem):
-    prompt = (
-        "You are a careful paper-trading assistant for a halal, long-only, cash-only account.\n"
-        "Stock: " + sym + "\nChart facts: " + json.dumps(data) + "\n"
-        "Latest news headlines: " + json.dumps(headlines(sym)) + "\n"
-        "Company numbers: " + json.dumps(fundamentals(sym)) + "\n"
-        "Past record: " + win_rate(mem) + "\n"
-        "Recent trades: " + json.dumps(mem["trades"][-8:]) + "\n"
-        "Lessons learned so far: " + json.dumps(mem["lessons"][-5:]) + "\n\n"
-        + RULES + "\nCurrently held: " + ", ".join(HELD) + "\n"
-        "Decide if we should BUY now. Think about the risk of loss and the chance of profit, and about the news (skip on bad news), "
-        "and avoid repeating past mistakes. Reply ONLY as JSON with keys: "
-        "action (BUY or WAIT), confidence (0-100), loss_risk (LOW, MEDIUM or HIGH), "
-        "profit_chance (LOW, MEDIUM or HIGH), reason (one short sentence).")
-    text = ask_claude(prompt)
-    return json.loads(text[text.index("{"): text.rindex("}") + 1])
+def readiness(mem):
+    """Plain report card: is the agent getting good enough for a small real-money test?"""
+    days = mem["days"]
+    done = [t for t in mem["trades"] if t.get("result_pct") is not None]
+    if not done:
+        return "Report card: abhi tak koi trade nahi hua."
+    wr = sum(1 for t in done if t["result_pct"] > 0) / len(done) * 100
+    total = sum(d["pnl_usd"] for d in days)
+    green = sum(1 for d in days if d["pnl_usd"] > 0)
+    worst = min((d["pnl_usd"] for d in days), default=0)
+    ready = len(days) >= 40 and len(done) >= 100 and total > 0 and green / len(days) >= 0.55 and worst > -5
+    return ("Report card: " + str(len(days)) + " din, " + str(len(done)) + " trades, jeet " + format(wr, ".0f")
+            + "%, kul $" + format(total, "+.2f") + ", munafe wale din " + str(green) + "/" + str(len(days))
+            + ", sab se bura din $" + format(worst, "+.2f") + ".\n"
+            + ("Shart poori: ab chhoti real amount ka test soch sakte hain (faisla aapka)." if ready else
+               "Real money ki shart (40+ din, 100+ trades, kul munafa, 55%+ din munafe mein, koi din -$5 se bura "
+               "nahi) abhi poori nahi. Training jaari."))
 
-def weekly_review(mem):
-    done = [t for t in mem["trades"] if t.get("result_pct") is not None][-20:]
-    if len(done) < 3:
+
+def end_of_day(mem, client):
+    day = today_str()
+    if any(d["date"] == day for d in mem["days"]):
         return
-    text = ask_claude("Here are our finished paper trades: " + json.dumps(done)
-        + "\nIn two short sentences, what mistake pattern do you see and what one rule should change? "
-        "Plain words, no JSON.")
-    mem["lessons"].append({"date": str(datetime.date.today()), "lesson": text})
-    tg("Weekly lesson: " + text)
+    tr = [t for t in mem["trades"] if t.get("sold_on") == day]
+    pnl = round(sum(t.get("pnl_usd", 0) for t in tr), 2)
+    wins = sum(1 for t in tr if t["result_pct"] > 0)
+    mem["days"].append({"date": day, "trades": len(tr), "wins": wins, "pnl_usd": pnl})
+    lines = ["📊 AAJ KA HISAAB " + day + " (paper paisa, asli nahi)",
+             "Shuru: $" + format(BUDGET, ".2f") + " -> Aakhir: $" + format(BUDGET + pnl, ".2f")
+             + " (" + ("munafa" if pnl >= 0 else "nuksan") + " $" + format(abs(pnl), ".2f") + ", "
+             + format(pnl / BUDGET * 100, "+.2f") + "%)",
+             "Trades: " + str(len(tr)) + " (jeete " + str(wins) + ", haare " + str(len(tr) - wins) + ")"]
+    for n, t in enumerate(tr, 1):
+        lines.append(str(n) + ". " + t["symbol"] + ": " + (t.get("bought_at") if t.get("bought_at") not in (None, "adopted") else "pehle") + " khareeda, "
+                     + str(t.get("sold_at")) + " becha, " + ("✅ +$" if t["pnl_usd"] > 0 else "🔻 -$")
+                     + format(abs(t["pnl_usd"]), ".2f"))
+    if not tr:
+        lines.append("Aaj koi achha mauqa nahi mila, is liye trade nahi liya (paisa bacha raha).")
+    lines.append(readiness(mem))
+    msg = "\n".join(lines)
+    if len(tr) >= 2 and CLAUDE_KEY:
+        try:
+            lesson = ask_claude("Today's finished intraday paper trades: " + json.dumps(tr[-30:])
+                                + "\nIn two short sentences: what pattern lost money and what one rule should "
+                                  "change? Answer in very simple Roman Urdu (Urdu in English letters), no JSON.", 200)
+            mem["lessons"].append({"date": day, "lesson": lesson})
+            msg += "\n🧠 Aaj ka sabaq: " + lesson
+        except Exception as e:  # noqa: BLE001
+            log("lesson error", e)
+    tg(msg)
 
-# ---------- MAIN ----------
+
+# ---------- TRADING ----------
+def sell(client, mem, sym, p, reason):
+    client.close_position(sym)
+    ot = mem["open"].pop(sym, {})
+    pl_pct = float(p.unrealized_plpc) * 100
+    pl_usd = float(p.unrealized_pl)
+    mem["today"]["realized"] = round(mem["today"]["realized"] + pl_usd, 2)
+    if pl_usd < 0:
+        mem["today"]["cooldown"][sym] = time.time()
+    mem["trades"].append({**{k: ot.get(k) for k in ("bought_at", "hour", "features", "ai_reason", "amount")},
+                          "symbol": sym, "sold_on": today_str(), "sold_at": dt.datetime.now(NY).strftime("%H:%M"),
+                          "result_pct": round(pl_pct, 2), "pnl_usd": round(pl_usd, 2), "exit_reason": reason})
+    word = "MUNAFA ✅" if pl_usd > 0 else "NUKSAN 🔻"
+    tg("BECHA (paper): " + sym + ". " + word + " $" + format(abs(pl_usd), ".2f") + " (" + format(pl_pct, "+.2f")
+       + "%).\nWajah: " + reason + ".\nAaj ab tak: $" + format(mem["today"]["realized"], "+.2f"))
+
+
+def manage_positions(client, mem, positions, now):
+    for sym, p in positions.items():
+        entry = float(p.avg_entry_price)
+        price = float(p.current_price)
+        ot = mem["open"].setdefault(sym, {"stop_pct": MAX_STOP, "bought_at": "adopted"})
+        sp = ot["stop_pct"]
+        ot["peak"] = max(ot.get("peak", entry), price)
+        stop = entry * (1 - sp)
+        if ot["peak"] >= entry * (1 + sp):          # +1R reached: never let it turn into a loss
+            stop = max(stop, entry * 1.0005)
+        if ot["peak"] >= entry * (1 + 1.5 * sp):    # then trail one stop-width behind the best price
+            stop = max(stop, ot["peak"] * (1 - sp))
+        target = entry * (1 + RR * sp)
+        reason = None
+        if now >= FLAT_AT:
+            reason = "din khatam, raat ko share nahi rakhte"
+        elif price <= stop:
+            reason = ("qeemat neeche gayi, nuksan chhota rakhne ke liye becha" if price < entry
+                      else "qeemat upar ja kar wapas aayi, munafa bachane ke liye becha")
+        elif price >= target:
+            reason = "munafe ka target poora hua"
+        elif sym not in mem["today"]["universe"] and ot.get("bought_at") != "adopted":
+            reason = "aaj halal/trend list mein nahi"
+        if reason:
+            sell(client, mem, sym, p, reason)
+
+
+def look_for_buys(client, mem, positions, bars, now, acct):
+    if not (ENTRY_START <= now <= ENTRY_END):
+        return
+    unreal = sum(float(p.unrealized_pl) for p in positions.values())
+    if mem["today"]["realized"] + unreal <= -DAILY_LOSS_LIMIT * BUDGET:
+        if not mem["today"].get("loss_stop_sent"):
+            mem["today"]["loss_stop_sent"] = True
+            tg("Aaj ki loss limit ($" + str(DAILY_LOSS_LIMIT * BUDGET) + ") poori: aaj aur koi naya trade nahi.")
+        return
+    spy = features(bars.get("SPY"))
+    if not spy or spy["dist_vwap_pct"] < 0:
+        log("SPY below VWAP or no data: no new buys this tick")
+        return
+    room = min(BUDGET - sum(float(p.market_value) for p in positions.values()), float(acct.cash))
+    cands = []
+    for s in mem["today"]["universe"]:
+        if s in positions or s in mem["open"]:
+            continue
+        cd = mem["today"]["cooldown"].get(s)
+        if cd and time.time() - cd < COOLDOWN_MIN * 60:
+            continue
+        f = features(bars.get(s))
+        if is_setup(f):
+            cands.append((f["vol_ratio"], s, f))
+    cands.sort(reverse=True)
+    for _, s, f in cands:
+        if len(positions) + len([o for o in mem["open"] if o not in positions]) >= MAX_POSITIONS or room < 5:
+            break
+        block = learned_block(mem, s, now.hour)
+        if block:
+            log(s, "skipped, learned:", block)
+            continue
+        ok, why = ai_ok(mem, s, f)
+        log(s, "setup", f, "AI:", ok, why)
+        if not ok:
+            continue
+        sp = min(MAX_STOP, max(MIN_STOP, 1.5 * f["atr5_pct"] / 100))
+        amt = round(min(room, BUDGET * MAX_PER_STOCK, BUDGET * RISK_PER_TRADE / sp), 2)
+        if amt < 5:
+            continue
+        client.submit_order(MarketOrderRequest(symbol=s, notional=amt, side=OrderSide.BUY,
+                                               time_in_force=TimeInForce.DAY))
+        mem["open"][s] = {"stop_pct": round(sp, 4), "bought_at": now.strftime("%H:%M"), "hour": now.hour,
+                          "features": f, "ai_reason": why, "amount": amt, "t": time.time()}
+        room -= amt
+        tg("🟢 KHAREEDA (paper): " + s + " ke $" + format(amt, ".2f") + " ke shares, qeemat ~$" + str(f["price"])
+           + ".\nKyun: chart upar ja raha hai, abhi naya high bana aur volume " + str(f["vol_ratio"]) + "x hai."
+           + (" AI: " + why if why and why != "rules only" else "")
+           + "\nAgar " + format(sp * 100, ".2f") + "% gira to bech dega (nuksan ~$" + format(amt * sp, ".2f")
+           + "). Agar " + format(RR * sp * 100, ".2f") + "% barha to munafa le lega (~$" + format(amt * RR * sp, ".2f") + ").")
+
+
+def wait_for_open(client):
+    """Returns the market close time, or None if the market will not open soon."""
+    clk = client.get_clock()
+    log("Alpaca clock: is_open=%s now=%s next_open=%s next_close=%s" %
+        (clk.is_open, clk.timestamp, clk.next_open, clk.next_close))
+    if clk.is_open:
+        return clk.next_close
+    wait = (clk.next_open - clk.timestamp).total_seconds()
+    ny = dt.datetime.now(NY)
+    if ny.weekday() < 5 and dt.time(9, 30) <= ny.time() < dt.time(16, 0):
+        # Should not happen on a normal weekday: say so loudly instead of exiting silently.
+        tg("Dhyan: New York mein market ka waqt hai lekin Alpaca keh raha hai band hai (holiday?). "
+           "Next open: " + str(clk.next_open))
+    if wait > WAIT_FOR_OPEN_MIN * 60:
+        log("Market opens in %.0f min: nothing to do in this run." % (wait / 60))
+        return None
+    log("Waiting %.0f min for the opening bell" % (wait / 60))
+    time.sleep(max(0, wait) + 20)
+    return client.get_clock().next_close
+
+
 def main():
     client = TradingClient(ALPACA_KEY, ALPACA_SECRET, paper=PAPER)
-    if not client.get_clock().is_open:
-        tg_info("Market is closed today. No trades.")
+    data = StockHistoricalDataClient(ALPACA_KEY, ALPACA_SECRET)
+    close_at = wait_for_open(client)
+    if close_at is None:
         return
+    global FLAT_AT, ENTRY_END
+    close_ny = close_at.astimezone(NY)
+    FLAT_AT = min(FLAT_AT, (close_ny - dt.timedelta(minutes=10)).time())       # half days close early
+    ENTRY_END = min(ENTRY_END, (close_ny - dt.timedelta(minutes=45)).time())
+    deadline = time.time() + RUN_MINUTES * 60
     mem = load_memory()
-    acct = client.get_account()
-    positions = {p.symbol: p for p in client.get_all_positions()}
-    HELD[:] = list(positions)
-
-    # SELL: real held shares only, never short
-    for sym, p in positions.items():
-        pl = float(p.unrealized_plpc)
-        ok, why = halal_check(sym)
-        reason = None
-        open_t = next((t for t in reversed(mem["trades"]) if t["symbol"] == sym and t.get("result_pct") is None), {})
-        tp = open_t.get("target_pct", TAKE_PROFIT)
-        sl = open_t.get("stop_pct", STOP_LOSS)
-        if pl >= tp:
-            reason = "take-profit reached"
-        elif pl <= -sl:
-            reason = "stop-loss reached"
-        elif ok is False:
-            reason = "no longer halal: " + why
-        if reason:
-            client.submit_order(MarketOrderRequest(symbol=sym, qty=float(p.qty),
-                side=OrderSide.SELL, time_in_force=TimeInForce.DAY))
-            for t in reversed(mem["trades"]):
-                if t["symbol"] == sym and t.get("result_pct") is None:
-                    t["result_pct"] = round(pl * 100, 2)
-                    t["sold_on"] = str(datetime.date.today())
-                    t["exit_reason"] = reason
-                    break
-            tg("SOLD " + sym + " | result " + format(pl * 100, ".2f") + "% | $"
-               + format(float(p.unrealized_pl), ".2f") + " | reason: " + reason)
-        else:
-            tg_info("HOLD " + sym + " | now " + format(pl * 100, ".2f") + "% | no sell signal yet")
-
-    # BUY: study, ask Claude, remember
-    invested = sum(float(p.market_value) for p in positions.values())
-    room = min(BUDGET - invested, float(acct.cash))
-    mk_ok, mk = market_ok()
-    picks = shortlist(set(positions)) if mk_ok else []
-    if not mk_ok:
-        tg_info("Market weak (S&P 500 " + str(mk) + "% vs its 50-day average): no new buys this hour.")
-    tg_info("Today's shortlist (strongest charts): " + (", ".join(picks) or "none"))
-    for sym in picks:
-        if sym in positions:
-            tg_info(sym + ": SKIPPED. Already holding it.")
-            continue
-        if room < 5:
-            tg_info(sym + ": SKIPPED. Budget used up (room $" + format(room, ".2f") + ").")
-            continue
-        ok, why = halal_check(sym)
-        if ok is not True:
-            tg_info(sym + ": SKIPPED. Halal check: " + why)
-            continue
-        data = study(sym)
-        if not data:
-            tg_info(sym + ": SKIPPED. Not enough chart data.")
-            continue
-        if earnings_soon(sym):
-            tg_info(sym + ": SKIPPED. Earnings report within 5 days (too risky).")
-            continue
-        try:
-            d = decide(sym, data, mem)
-        except Exception as e:
-            tg_info(sym + ": SKIPPED. Claude answer problem: " + str(e)[:100])
-            continue
-        tg_info(sym + ": " + d["action"] + " (confidence " + str(d["confidence"]) + "), loss risk "
-           + d["loss_risk"] + ", profit chance " + d["profit_chance"] + ". Reason: " + d["reason"])
-        if d["action"] == "BUY" and d["confidence"] >= MIN_CONFIDENCE and d["loss_risk"] != "HIGH":
-            stop_pct = max(0.015, ATR_K * data["atr_pct"] / 100)
-            target_pct = RR * stop_pct
-            amt = round(min(room, BUDGET * MAX_PER_STOCK, BUDGET * RISK_PER_TRADE / stop_pct), 2)
-            if amt < 5:
-                tg_info(sym + ": SKIPPED. Position would be too small.")
-                continue
-            client.submit_order(MarketOrderRequest(symbol=sym, notional=amt,
-                side=OrderSide.BUY, time_in_force=TimeInForce.DAY))
-            mem["trades"].append({"symbol": sym, "bought_on": str(datetime.date.today()),
-                "amount": amt, "chart": data, "claude_reason": d["reason"], "result_pct": None,
-                "stop_pct": round(stop_pct, 4), "target_pct": round(target_pct, 4), "market_vs_50d_pct": mk})
-            tg("BOUGHT $" + str(amt) + " of " + sym + " | stop -" + format(stop_pct * 100, ".1f") + "% | target +" + format(target_pct * 100, ".1f") + "%")
-            room -= amt
-        else:
-            tg_info(sym + ": NOT BOUGHT. Confidence or risk did not meet our rules (need confidence "
-               + str(MIN_CONFIDENCE) + "+ and loss risk not HIGH).")
-
-    if datetime.date.today().weekday() == 4:
-        weekly_review(mem)
+    reset_day(mem)
+    build_universe(mem)
     save_memory(mem)
-    tg_info("Daily report: account value $" + format(float(acct.equity), ",.2f")
-       + ". Record: " + win_rate(mem) + ". Purify dividends/gains with your scholar.")
+    errors = 0
+    while time.time() < deadline:
+        now = dt.datetime.now(NY)
+        if now >= close_at.astimezone(NY):
+            break
+        try:
+            acct = client.get_account()
+            positions = {p.symbol: p for p in client.get_all_positions()}
+            for s in list(mem["open"]):          # buy order never filled (10 min): forget it
+                if s not in positions and time.time() - mem["open"][s].get("t", 0) > 600:
+                    mem["open"].pop(s)
+            manage_positions(client, mem, positions, now.time())
+            positions = {p.symbol: p for p in client.get_all_positions()}
+            syms = sorted(set(mem["today"]["universe"]) | {"SPY"})
+            bars = get_bars(data, syms)
+            look_for_buys(client, mem, positions, bars, now.time(), acct)
+            errors = 0
+        except Exception as e:  # noqa: BLE001
+            errors += 1
+            log("tick error", repr(e))
+            if errors in (1, 5):
+                tg("Agent error: " + str(e)[:200])
+            if errors >= 8:
+                break
+        save_memory(mem)
+        if now.time() >= FLAT_AT:
+            positions = {p.symbol: p for p in client.get_all_positions()}
+            if not positions:
+                end_of_day(mem, client)
+                break
+        time.sleep(TICK_SEC)
+    save_memory(mem)
+    log("shift finished")
 
-try:
-    main()
-except Exception as e:
-    tg("Agent error: " + str(e))
-    print("error:", e)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        tg("Agent error: " + str(e)[:300])
+        log("error:", repr(e))
+        sys.exit(1)
