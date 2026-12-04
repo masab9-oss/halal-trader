@@ -1,5 +1,28 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "bought_at": "11:59",
+   "hour": 11,
+   "features": {
+    "price": 195.18,
+    "dist_vwap_pct": 0.76,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.71,
+    "atr5_pct": 0.225,
+    "day_change_pct": 0.1
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "symbol": "ANET",
+   "sold_on": "2026-12-04",
+   "sold_at": "12:17",
+   "result_pct": -0.6,
+   "pnl_usd": -0.15,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  }
+ ],
  "lessons": [],
  "days": [
   {
@@ -11,18 +34,21 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-03",
-  "realized": 0.0,
-  "ai_calls": 0,
-  "cooldown": {},
+  "date": "2026-12-04",
+  "realized": -0.15,
+  "ai_calls": 1,
+  "cooldown": {
+   "ANET": 1796404661.7252462
+  },
   "universe": [
    "TSLA",
-   "AVGO",
-   "TXN",
    "CSCO",
    "PANW",
    "ANET",
+   "LLY",
+   "MRK",
    "TMO",
+   "DHR",
    "HD",
    "LOW",
    "PG",
