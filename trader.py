@@ -235,7 +235,7 @@ def learned_block(mem, sym, hour):
     return None
 
 
-def ask_claude(prompt, max_tokens=200):
+def ask_claude(prompt, max_tokens=1500):
     r = requests.post("https://api.anthropic.com/v1/messages",
                       headers={"x-api-key": CLAUDE_KEY, "anthropic-version": "2023-06-01",
                                "content-type": "application/json"},
@@ -333,7 +333,7 @@ def end_of_day(mem, client):
         try:
             lesson = ask_claude("Today's finished intraday paper trades: " + json.dumps(tr[-30:])
                                 + "\nIn two short sentences: what pattern lost money and what one rule should "
-                                  "change? Answer in very simple Roman Urdu (Urdu in English letters), no JSON.", 200)
+                                  "change? Answer in very simple Roman Urdu (Urdu in English letters), no JSON.")
             mem["lessons"].append({"date": day, "lesson": lesson})
             msg += "\n🧠 Aaj ka sabaq: " + lesson
         except Exception as e:  # noqa: BLE001
