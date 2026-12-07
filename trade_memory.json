@@ -36,6 +36,12 @@
    "trades": 1,
    "wins": 0,
    "pnl_usd": -0.15
+  },
+  {
+   "date": "2026-12-07",
+   "trades": 0,
+   "wins": 0,
+   "pnl_usd": 0
   }
  ],
  "open": {},
