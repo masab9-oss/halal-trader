@@ -40,26 +40,24 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-04",
-  "realized": -0.15,
+  "date": "2026-12-07",
+  "realized": 0.0,
   "ai_calls": 1,
-  "cooldown": {
-   "ANET": 1796404661.7252462
-  },
+  "cooldown": {},
   "universe": [
-   "TSLA",
    "CSCO",
    "PANW",
-   "ANET",
    "LLY",
    "MRK",
    "TMO",
    "DHR",
+   "ABT",
    "HD",
    "LOW",
    "PG",
    "HON",
-   "LIN"
+   "LIN",
+   "CVX"
   ]
  }
 }
