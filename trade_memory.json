@@ -42,14 +42,22 @@
    "trades": 0,
    "wins": 0,
    "pnl_usd": 0
+  },
+  {
+   "date": "2026-12-08",
+   "trades": 0,
+   "wins": 0,
+   "pnl_usd": 0
   }
  ],
  "open": {},
  "today": {
   "date": "2026-12-08",
   "realized": 0.0,
-  "ai_calls": 0,
+  "ai_calls": 1,
   "cooldown": {},
-  "universe": []
+  "universe": [
+   "AAPL"
+  ]
  }
 }
