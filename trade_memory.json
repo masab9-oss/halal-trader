@@ -46,24 +46,10 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "realized": 0.0,
-  "ai_calls": 1,
+  "ai_calls": 0,
   "cooldown": {},
-  "universe": [
-   "CSCO",
-   "PANW",
-   "LLY",
-   "MRK",
-   "TMO",
-   "DHR",
-   "ABT",
-   "HD",
-   "LOW",
-   "PG",
-   "HON",
-   "LIN",
-   "CVX"
-  ]
+  "universe": []
  }
 }
