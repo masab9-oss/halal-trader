@@ -58,12 +58,10 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "realized": 0.0,
   "ai_calls": 0,
   "cooldown": {},
-  "universe": [
-   "AAPL"
-  ]
+  "universe": []
  }
 }
