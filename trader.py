@@ -58,6 +58,11 @@ WATCH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "TSLA", "AVGO", "ADBE"
          "TXN", "INTC", "CSCO", "NOW", "INTU", "AMAT", "LRCX", "KLAC", "ASML", "ADI", "MU", "PANW", "ANET",
          "JNJ", "LLY", "MRK", "PFE", "TMO", "DHR", "ISRG", "ABT", "MDT", "NKE", "HD", "LOW", "PG", "PEP",
          "CAT", "DE", "HON", "LIN", "XOM", "CVX"]
+# Last screen that ran with full company data (Dec 4 and Dec 7, 2026): every WATCH stock passed except these.
+# Used only when Yahoo's company data is missing (it has failed from GitHub since Dec 8, which left the agent
+# with 0 stocks). A fresh live result always wins, and a stock that fails live is never bought.
+LAST_GOOD_FAIL = {"PFE": "debt too high (last good screen)", "PEP": "business type not allowed (last good screen)",
+                  "DE": "debt too high (last good screen)"}
 HARAM_WORDS = ["alcohol", "brewers", "wineries", "distillers", "tobacco",
                "gambling", "casinos", "banks", "credit services",
                "insurance", "mortgage", "capital markets", "asset management"]
@@ -147,32 +152,62 @@ def halal_check(sym):
     return True, "passed"
 
 
-def daily_trend_ok(sym):
-    """Only trade stocks whose daily chart is healthy (above 20 and 50 day averages, not crashed)."""
+def daily_trend_ok(data, syms):
+    """{symbol: True/False}: daily chart healthy (above 20 and 50 day averages, not crashed).
+    Uses Alpaca daily bars (same keys as trading), not Yahoo, which often blocks GitHub machines."""
+    out = {}
     try:
-        px = yf.Ticker(sym).history(period="1y")["Close"]
+        req = StockBarsRequest(symbol_or_symbols=syms, timeframe=TimeFrame.Day,
+                               start=dt.datetime.now(NY) - dt.timedelta(days=270), feed=DataFeed.IEX)
+        df = data.get_stock_bars(req).df
+    except Exception as e:  # noqa: BLE001
+        log("daily bars error", repr(e)[:200])
+        return out
+    for s in syms:
+        try:
+            px = df.xs(s, level=0)["close"]
+        except KeyError:
+            continue
         if len(px) < 60:
-            return False
+            continue
         last = float(px.iloc[-1])
-        return last > px.tail(20).mean() and last > px.tail(50).mean() and last / float(px.tail(126).max()) > 0.75
-    except Exception:  # noqa: BLE001
-        return False
+        out[s] = bool(last > px.tail(20).mean() and last > px.tail(50).mean()
+                      and last / float(px.tail(126).max()) > 0.75)
+    return out
 
 
-def build_universe(mem):
+def halal_status(mem, sym):
+    """Live halal check; if the data is missing, use the last known answer (saved in memory)."""
+    cache = mem.setdefault("halal_cache", {})
+    ok, why = halal_check(sym)
+    if ok is not None:
+        cache[sym] = {"ok": ok, "why": why, "date": today_str()}
+        return ok, why
+    if sym in cache:
+        return cache[sym]["ok"], cache[sym]["why"] + " (saved " + cache[sym]["date"] + ")"
+    if sym in LAST_GOOD_FAIL:
+        return False, LAST_GOOD_FAIL[sym]
+    return True, "passed on last good screen (live data missing: " + why + ")"
+
+
+def build_universe(mem, data):
     """Once per day: halal + healthy daily chart. Cached in memory for the rest of the day."""
     if mem["today"].get("universe"):
         return mem["today"]["universe"]
-    good, skipped = [], []
+    good, skipped, fallback = [], [], 0
+    trend = daily_trend_ok(data, WATCH)
     for s in WATCH:
-        ok, why = halal_check(s)
+        ok, why = halal_status(mem, s)
         if ok is not True:
             skipped.append(s + " (" + why[:40] + ")")
             continue
-        if daily_trend_ok(s):
+        fallback += "last good screen" in why or "(saved" in why
+        if trend.get(s):
             good.append(s)
     mem["today"]["universe"] = good
-    log("halal skipped:", "; ".join(skipped))
+    log("halal skipped:", "; ".join(skipped), "| used saved halal answer for", fallback, "stocks")
+    if len(good) < 3:
+        tg("Dhyan: aaj sirf " + str(len(good)) + " companies ka chart theek hai. Ho sakta hai market kamzor ho.")
     tg("🕘 Market khul gaya. Aaj ye " + str(len(good)) + " halal companies dekhunga (inka chart bhi theek hai): "
        + ", ".join(good) + ". Budget: $" + format(BUDGET, ".0f") + " (paper).")
     return good
@@ -395,8 +430,10 @@ def look_for_buys(client, mem, positions, bars, now, acct):
             tg("Aaj ki loss limit ($" + str(DAILY_LOSS_LIMIT * BUDGET) + ") poori: aaj aur koi naya trade nahi.")
         return
     spy = features(bars.get("SPY"))
-    if not spy or spy["dist_vwap_pct"] < 0:
-        log("SPY below VWAP or no data: no new buys this tick")
+    # Only stay out when the whole market is clearly falling. The old rule (any tick below VWAP)
+    # blocked ~85% of the day and left the agent with almost no trades.
+    if spy and (spy["dist_vwap_pct"] < -0.3 or spy["day_change_pct"] < -1.0):
+        log("SPY clearly weak", spy["dist_vwap_pct"], spy["day_change_pct"], ": no new buys this tick")
         return
     room = min(BUDGET - sum(float(p.market_value) for p in positions.values()), float(acct.cash))
     cands = []
@@ -471,7 +508,7 @@ def main():
     deadline = time.time() + RUN_MINUTES * 60
     mem = load_memory()
     reset_day(mem)
-    build_universe(mem)
+    build_universe(mem, data)
     save_memory(mem)
     errors = 0
     while time.time() < deadline:
