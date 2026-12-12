@@ -307,17 +307,20 @@ def ai_ok(mem, sym, f):
     prompt = ("You are a careful intraday paper-trading assistant for a halal, long-only, cash-only account.\n"
               "Stock " + sym + ", 5-minute chart facts: " + json.dumps(f) + "\n"
               "Latest news headlines: " + json.dumps(headlines(sym)) + "\n"
-              "If the news is bad or very uncertain (lawsuit, downgrade, earnings miss, big surprise), say WAIT.\n"
+              "The chart rules already chose this trade. Your only job is to catch clearly bad news about THIS "
+              "company (lawsuit, downgrade, earnings miss, guidance cut, fraud, big negative surprise). "
+              "Generic commentary, mild or mixed news, sector moods or no news are NOT reasons to wait.\n"
               "Last trades: " + json.dumps([{k: t.get(k) for k in ("symbol", "hour", "result_pct", "exit_reason")}
                                             for t in done]) + "\n"
               "Lessons: " + json.dumps([x["lesson"] for x in mem["lessons"][-5:]]) + "\n"
               "Small quick trade: stop about 1.5x the 5-min range, target 2x the stop, sold before close. "
-              "Avoid repeating past mistakes. Reply ONLY JSON: {\"action\":\"BUY\" or \"WAIT\", "
-              "\"confidence\":0-100, \"reason\":\"short\"}")
+              "Reply ONLY JSON: {\"bad_news\": true or false, \"reason\":\"short\"}")
     try:
         t = ask_claude(prompt)
         d = json.loads(t[t.index("{"): t.rindex("}") + 1])
-        return d.get("action") == "BUY" and int(d.get("confidence", 0)) >= MIN_CONFIDENCE, d.get("reason", "")
+        # Day 1 after the data fix: the AI said WAIT on all 5 good setups for mild reasons, so it now only
+        # vetoes on clearly bad company news; the chart rules and risk limits decide the rest.
+        return d.get("bad_news") is not True, d.get("reason", "")
     except Exception as e:  # noqa: BLE001
         # A broken AI answer must not freeze trading: the chart rules alone decide (same risk limits).
         log("AI problem, rules decide:", str(e)[:200])
