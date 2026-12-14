@@ -70,40 +70,44 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-11",
+  "date": "2026-12-14",
   "realized": 0.0,
-  "ai_calls": 5,
+  "ai_calls": 0,
   "cooldown": {},
   "universe": [
    "META",
    "AVGO",
    "CSCO",
    "PANW",
-   "LOW",
-   "PG",
-   "HON"
+   "ANET",
+   "PG"
   ]
  },
  "halal_cache": {
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-11"
+   "date": "2026-12-14"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 39.7% of market cap",
-   "date": "2026-12-11"
+   "why": "debt too high: 40.2% of market cap",
+   "date": "2026-12-14"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-11"
+   "date": "2026-12-14"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 35.7% of market cap",
-   "date": "2026-12-11"
+   "why": "debt too high: 35.9% of market cap",
+   "date": "2026-12-14"
+  },
+  "LOW": {
+   "ok": false,
+   "why": "debt too high: 33.0% of market cap",
+   "date": "2026-12-14"
   }
  }
 }
