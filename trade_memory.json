@@ -21,6 +21,28 @@
    "result_pct": -0.6,
    "pnl_usd": -0.15,
    "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "14:25",
+   "hour": 14,
+   "features": {
+    "price": 356.25,
+    "dist_vwap_pct": 0.63,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.28,
+    "atr5_pct": 0.261,
+    "day_change_pct": 1.08
+   },
+   "ai_reason": "No clear negative news about Broadcom in the headlines. Bernstein named it a top semiconductor pick, and the rest is sector or generic commentary.",
+   "amount": 25.0,
+   "symbol": "AVGO",
+   "sold_on": "2026-12-15",
+   "sold_at": "15:24",
+   "result_pct": -0.08,
+   "pnl_usd": -0.02,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
   }
  ],
  "lessons": [],
@@ -76,44 +98,45 @@
  ],
  "open": {},
  "today": {
-  "date": "2026-12-14",
-  "realized": 0.0,
-  "ai_calls": 0,
-  "cooldown": {},
+  "date": "2026-12-15",
+  "realized": -0.02,
+  "ai_calls": 1,
+  "cooldown": {
+   "AVGO": 1797366249.3447227
+  },
   "universe": [
    "META",
    "AVGO",
    "CSCO",
    "PANW",
-   "ANET",
-   "PG"
+   "ANET"
   ]
  },
  "halal_cache": {
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-14"
+   "date": "2026-12-15"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 40.2% of market cap",
-   "date": "2026-12-14"
+   "why": "debt too high: 41.1% of market cap",
+   "date": "2026-12-15"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-14"
+   "date": "2026-12-15"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 35.9% of market cap",
-   "date": "2026-12-14"
+   "why": "debt too high: 36.7% of market cap",
+   "date": "2026-12-15"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 33.0% of market cap",
-   "date": "2026-12-14"
+   "why": "debt too high: 33.5% of market cap",
+   "date": "2026-12-15"
   }
  }
 }
