@@ -65,9 +65,58 @@
    "result_pct": -1.19,
    "pnl_usd": -0.3,
    "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "13:54",
+   "hour": 13,
+   "features": {
+    "price": 362.38,
+    "dist_vwap_pct": 0.96,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.37,
+    "atr5_pct": 0.338,
+    "day_change_pct": -0.14
+   },
+   "ai_reason": "Headlines about AVGO are positive or neutral: Bernstein and BofA name it a top chip pick, and sector news is broadly supportive. No lawsuit, downgrade, earnings miss, guidance cut, or fraud is reported.",
+   "amount": 25.0,
+   "symbol": "AVGO",
+   "sold_on": "2026-12-16",
+   "sold_at": "15:51",
+   "result_pct": 0.44,
+   "pnl_usd": 0.11,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "14:30",
+   "hour": 14,
+   "features": {
+    "price": 677.97,
+    "dist_vwap_pct": 1.31,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.36,
+    "atr5_pct": 0.237,
+    "day_change_pct": 1.72
+   },
+   "ai_reason": "Only META-specific item is a running outage list, which is mild and not a lawsuit, downgrade, miss, or guidance cut. Other headlines are sector mood or positive.",
+   "amount": 25.0,
+   "symbol": "META",
+   "sold_on": "2026-12-16",
+   "sold_at": "15:51",
+   "result_pct": 0.23,
+   "pnl_usd": 0.06,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   }
  ],
- "lessons": [],
+ "lessons": [
+  {
+   "date": "2026-12-16",
+   "lesson": "Sirf subah 10:20 wala META trade nuksan mein gaya, jab price VWAP se 1% se zyada upar tha, breakout tha aur volatility bhi zyada thi. Rule yeh badlo ke jab price VWAP se 1% se zyada upar ho aur volatility high ho, to breakout par entry na lo balkay pullback ka intezar karo."
+  }
+ ],
  "days": [
   {
    "date": "2026-12-03",
@@ -122,51 +171,18 @@
    "trades": 1,
    "wins": 0,
    "pnl_usd": -0.02
+  },
+  {
+   "date": "2026-12-16",
+   "trades": 3,
+   "wins": 2,
+   "pnl_usd": -0.13
   }
  ],
- "open": {
-  "AVGO": {
-   "stop_pct": 0.0051,
-   "bought_at": "13:54",
-   "hour": 13,
-   "features": {
-    "price": 362.38,
-    "dist_vwap_pct": 0.96,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.37,
-    "atr5_pct": 0.338,
-    "day_change_pct": -0.14
-   },
-   "ai_reason": "Headlines about AVGO are positive or neutral: Bernstein and BofA name it a top chip pick, and sector news is broadly supportive. No lawsuit, downgrade, earnings miss, guidance cut, or fraud is reported.",
-   "amount": 25.0,
-   "t": 1797447263.3253374,
-   "peak": 363.385
-  },
-  "META": {
-   "stop_pct": 0.004,
-   "bought_at": "14:30",
-   "hour": 14,
-   "features": {
-    "price": 677.97,
-    "dist_vwap_pct": 1.31,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.36,
-    "atr5_pct": 0.237,
-    "day_change_pct": 1.72
-   },
-   "ai_reason": "Only META-specific item is a running outage list, which is mild and not a lawsuit, downgrade, miss, or guidance cut. Other headlines are sector mood or positive.",
-   "amount": 25.0,
-   "t": 1797449440.5649836,
-   "peak": 677.748
-  }
- },
+ "open": {},
  "today": {
   "date": "2026-12-16",
-  "realized": -0.3,
+  "realized": -0.13,
   "ai_calls": 3,
   "cooldown": {
    "META": 1797435298.8815544
