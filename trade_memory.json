@@ -43,6 +43,28 @@
    "result_pct": -0.08,
    "pnl_usd": -0.02,
    "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "10:20",
+   "hour": 10,
+   "features": {
+    "price": 676.61,
+    "dist_vwap_pct": 1.09,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.64,
+    "atr5_pct": 0.772,
+    "day_change_pct": 1.51
+   },
+   "ai_reason": "No clearly negative META-specific news. The Meta teen scroll-break feature and the 'strong execution' article are neutral to positive, and the state lawsuit names Alphabet, SpaceX, and Anthropic, not Meta.",
+   "amount": 25.0,
+   "symbol": "META",
+   "sold_on": "2026-12-16",
+   "sold_at": "10:34",
+   "result_pct": -1.19,
+   "pnl_usd": -0.3,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
   }
  ],
  "lessons": [],
@@ -102,13 +124,52 @@
    "pnl_usd": -0.02
   }
  ],
- "open": {},
+ "open": {
+  "AVGO": {
+   "stop_pct": 0.0051,
+   "bought_at": "13:54",
+   "hour": 13,
+   "features": {
+    "price": 362.38,
+    "dist_vwap_pct": 0.96,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.37,
+    "atr5_pct": 0.338,
+    "day_change_pct": -0.14
+   },
+   "ai_reason": "Headlines about AVGO are positive or neutral: Bernstein and BofA name it a top chip pick, and sector news is broadly supportive. No lawsuit, downgrade, earnings miss, guidance cut, or fraud is reported.",
+   "amount": 25.0,
+   "t": 1797447263.3253374,
+   "peak": 363.385
+  },
+  "META": {
+   "stop_pct": 0.004,
+   "bought_at": "14:30",
+   "hour": 14,
+   "features": {
+    "price": 677.97,
+    "dist_vwap_pct": 1.31,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.36,
+    "atr5_pct": 0.237,
+    "day_change_pct": 1.72
+   },
+   "ai_reason": "Only META-specific item is a running outage list, which is mild and not a lawsuit, downgrade, miss, or guidance cut. Other headlines are sector mood or positive.",
+   "amount": 25.0,
+   "t": 1797449440.5649836,
+   "peak": 677.748
+  }
+ },
  "today": {
-  "date": "2026-12-15",
-  "realized": -0.02,
-  "ai_calls": 1,
+  "date": "2026-12-16",
+  "realized": -0.3,
+  "ai_calls": 3,
   "cooldown": {
-   "AVGO": 1797366249.3447227
+   "META": 1797435298.8815544
   },
   "universe": [
    "META",
@@ -122,27 +183,32 @@
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-15"
+   "date": "2026-12-16"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 41.1% of market cap",
-   "date": "2026-12-15"
+   "why": "debt too high: 42.6% of market cap",
+   "date": "2026-12-16"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-15"
+   "date": "2026-12-16"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 36.7% of market cap",
-   "date": "2026-12-15"
+   "why": "debt too high: 37.1% of market cap",
+   "date": "2026-12-16"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 33.5% of market cap",
-   "date": "2026-12-15"
+   "why": "debt too high: 35.0% of market cap",
+   "date": "2026-12-16"
+  },
+  "CRM": {
+   "ok": false,
+   "why": "debt too high: 33.4% of market cap",
+   "date": "2026-12-16"
   }
  }
 }
