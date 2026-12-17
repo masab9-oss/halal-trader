@@ -109,6 +109,94 @@
    "result_pct": 0.23,
    "pnl_usd": 0.06,
    "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "10:10",
+   "hour": 10,
+   "features": {
+    "price": 233.26,
+    "dist_vwap_pct": 0.5,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.29,
+    "atr5_pct": 0.55,
+    "day_change_pct": -0.2
+   },
+   "ai_reason": "No clearly negative DHR-specific news. The headlines are positive for DHR (biotech order reacceleration) or concern other companies and sector commentary.",
+   "amount": 25.0,
+   "symbol": "DHR",
+   "sold_on": "2026-12-17",
+   "sold_at": "10:55",
+   "result_pct": -0.89,
+   "pnl_usd": -0.22,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "10:59",
+   "hour": 10,
+   "features": {
+    "price": 212.91,
+    "dist_vwap_pct": 0.47,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.56,
+    "atr5_pct": 0.255,
+    "day_change_pct": 0.83
+   },
+   "ai_reason": "No clearly negative ANET-specific news. The Arista headline is a stock jump, and the other items are sector or peer news (Meta, Cisco, Cathie Wood selling Meta).",
+   "amount": 25.0,
+   "symbol": "ANET",
+   "sold_on": "2026-12-17",
+   "sold_at": "11:25",
+   "result_pct": 0.81,
+   "pnl_usd": 0.2,
+   "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "10:35",
+   "hour": 10,
+   "features": {
+    "price": 124.0,
+    "dist_vwap_pct": 0.99,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.59,
+    "atr5_pct": 0.434,
+    "day_change_pct": 2.16
+   },
+   "ai_reason": "Headlines are about Ciena, not Cisco, and the one Ciena item is positive (raised 2027 outlook). The rest is generic AI-spending commentary, which doesn't count.",
+   "amount": 25.0,
+   "symbol": "CSCO",
+   "sold_on": "2026-12-17",
+   "sold_at": "11:41",
+   "result_pct": 1.35,
+   "pnl_usd": 0.34,
+   "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "13:02",
+   "hour": 13,
+   "features": {
+    "price": 216.1,
+    "dist_vwap_pct": 1.34,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.94,
+    "atr5_pct": 0.098,
+    "day_change_pct": 2.35
+   },
+   "ai_reason": "No clear negative ANET-specific news; headlines are sector or market commentary, and the Arista item is positive.",
+   "amount": 25.0,
+   "symbol": "ANET",
+   "sold_on": "2026-12-17",
+   "sold_at": "14:59",
+   "result_pct": 0.91,
+   "pnl_usd": 0.23,
+   "exit_reason": "munafe ka target poora hua"
   }
  ],
  "lessons": [
@@ -179,52 +267,74 @@
    "pnl_usd": -0.13
   }
  ],
- "open": {},
+ "open": {
+  "TMO": {
+   "stop_pct": 0.004,
+   "bought_at": "13:36",
+   "hour": 13,
+   "features": {
+    "price": 706.24,
+    "dist_vwap_pct": 0.28,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.02,
+    "atr5_pct": 0.061,
+    "day_change_pct": -0.44
+   },
+   "ai_reason": "Headlines are generic sector commentary or mildly positive valuation pieces. None describe a lawsuit, downgrade, earnings miss, guidance cut, or fraud at TMO.",
+   "amount": 25.0,
+   "t": 1797532590.077191,
+   "peak": 710.92
+  }
+ },
  "today": {
-  "date": "2026-12-16",
-  "realized": -0.13,
-  "ai_calls": 3,
+  "date": "2026-12-17",
+  "realized": 0.55,
+  "ai_calls": 5,
   "cooldown": {
-   "META": 1797435298.8815544
+   "DHR": 1797522915.8179138
   },
   "universe": [
    "META",
    "AVGO",
    "CSCO",
    "PANW",
-   "ANET"
+   "ANET",
+   "TMO",
+   "DHR"
   ]
  },
  "halal_cache": {
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 42.6% of market cap",
-   "date": "2026-12-16"
+   "why": "debt too high: 43.5% of market cap",
+   "date": "2026-12-17"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 37.1% of market cap",
-   "date": "2026-12-16"
+   "why": "debt too high: 37.6% of market cap",
+   "date": "2026-12-17"
   },
   "LOW": {
    "ok": false,
    "why": "debt too high: 35.0% of market cap",
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 33.4% of market cap",
-   "date": "2026-12-16"
+   "why": "debt too high: 33.9% of market cap",
+   "date": "2026-12-17"
   }
  }
 }
