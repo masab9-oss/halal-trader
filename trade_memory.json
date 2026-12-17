@@ -197,12 +197,82 @@
    "result_pct": 0.91,
    "pnl_usd": 0.23,
    "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "13:36",
+   "hour": 13,
+   "features": {
+    "price": 706.24,
+    "dist_vwap_pct": 0.28,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.02,
+    "atr5_pct": 0.061,
+    "day_change_pct": -0.44
+   },
+   "ai_reason": "Headlines are generic sector commentary or mildly positive valuation pieces. None describe a lawsuit, downgrade, earnings miss, guidance cut, or fraud at TMO.",
+   "amount": 25.0,
+   "symbol": "TMO",
+   "sold_on": "2026-12-17",
+   "sold_at": "15:27",
+   "result_pct": 0.85,
+   "pnl_usd": 0.21,
+   "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "15:03",
+   "hour": 15,
+   "features": {
+    "price": 386.25,
+    "dist_vwap_pct": 1.26,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.49,
+    "atr5_pct": 0.211,
+    "day_change_pct": 4.43
+   },
+   "ai_reason": "No clear negative company-specific news for AVGO. The Broadcom customer-concentration item is a known fact, not a new negative surprise, and the other headlines are sector or Nvidia commentary.",
+   "amount": 25.0,
+   "symbol": "AVGO",
+   "sold_on": "2026-12-17",
+   "sold_at": "15:35",
+   "result_pct": -0.42,
+   "pnl_usd": -0.1,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "15:05",
+   "hour": 15,
+   "features": {
+    "price": 463.66,
+    "dist_vwap_pct": 0.84,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.36,
+    "atr5_pct": 0.167,
+    "day_change_pct": 0.28
+   },
+   "ai_reason": "No clearly negative PANW-specific news. Stifel raised its PANW target to $510, and the other headlines are about competitors, sector moods, or generic market commentary.",
+   "amount": 25.0,
+   "symbol": "PANW",
+   "sold_on": "2026-12-17",
+   "sold_at": "15:51",
+   "result_pct": 0.31,
+   "pnl_usd": 0.08,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   }
  ],
  "lessons": [
   {
    "date": "2026-12-16",
    "lesson": "Sirf subah 10:20 wala META trade nuksan mein gaya, jab price VWAP se 1% se zyada upar tha, breakout tha aur volatility bhi zyada thi. Rule yeh badlo ke jab price VWAP se 1% se zyada upar ho aur volatility high ho, to breakout par entry na lo balkay pullback ka intezar karo."
+  },
+  {
+   "date": "2026-12-17",
+   "lesson": "Jo trades loss mein gayi, woh breakout par kharidne ke baad jaldi ulat gayi (DHR aur AVGO, dono stop-loss par bechi gayi). Aik rule yeh badlo: breakout par turant entry lene ki bajaye pehle chhote pullback ya confirmation candle ka intezar karo."
   }
  ],
  "days": [
@@ -265,35 +335,22 @@
    "trades": 3,
    "wins": 2,
    "pnl_usd": -0.13
+  },
+  {
+   "date": "2026-12-17",
+   "trades": 7,
+   "wins": 5,
+   "pnl_usd": 0.74
   }
  ],
- "open": {
-  "TMO": {
-   "stop_pct": 0.004,
-   "bought_at": "13:36",
-   "hour": 13,
-   "features": {
-    "price": 706.24,
-    "dist_vwap_pct": 0.28,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 2.02,
-    "atr5_pct": 0.061,
-    "day_change_pct": -0.44
-   },
-   "ai_reason": "Headlines are generic sector commentary or mildly positive valuation pieces. None describe a lawsuit, downgrade, earnings miss, guidance cut, or fraud at TMO.",
-   "amount": 25.0,
-   "t": 1797532590.077191,
-   "peak": 710.92
-  }
- },
+ "open": {},
  "today": {
   "date": "2026-12-17",
-  "realized": 0.55,
-  "ai_calls": 5,
+  "realized": 0.74,
+  "ai_calls": 7,
   "cooldown": {
-   "DHR": 1797522915.8179138
+   "DHR": 1797522915.8179138,
+   "AVGO": 1797539752.4854743
   },
   "universe": [
    "META",
