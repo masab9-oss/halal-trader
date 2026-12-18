@@ -265,92 +265,30 @@
    "exit_reason": "din khatam, raat ko share nahi rakhte"
   },
   {
-   "bought_at": "10:28",
-   "hour": 10,
-   "features": {
-    "price": 235.53,
-    "dist_vwap_pct": 0.61,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 2.35,
-    "atr5_pct": 0.227,
-    "day_change_pct": 0.7
-   },
-   "ai_reason": "Headlines are positive or neutral for DHR (biotech order reacceleration, rally). The COO item is about ESAB, not DHR, and the sector and analyst pieces are generic.",
-   "amount": 25.0,
-   "symbol": "DHR",
+   "bought_at": "adopted",
+   "hour": null,
+   "features": null,
+   "ai_reason": null,
+   "amount": null,
+   "symbol": "AMZN",
    "sold_on": "2026-12-18",
-   "sold_at": "11:13",
-   "result_pct": -0.05,
-   "pnl_usd": -0.01,
-   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+   "sold_at": "15:50",
+   "result_pct": -0.19,
+   "pnl_usd": -0.05,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   },
   {
-   "bought_at": "10:24",
-   "hour": 10,
-   "features": {
-    "price": 712.41,
-    "dist_vwap_pct": 0.56,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 2.8,
-    "atr5_pct": 0.322,
-    "day_change_pct": 0.69
-   },
-   "ai_reason": "Headlines are positive or neutral sector and company commentary (demand recovery, capacity expansion, analyst picks). None describe a lawsuit, downgrade, earnings miss, guidance cut, or fraud.",
-   "amount": 25.0,
-   "symbol": "TMO",
-   "sold_on": "2026-12-18",
-   "sold_at": "11:43",
-   "result_pct": 1.06,
-   "pnl_usd": 0.26,
-   "exit_reason": "munafe ka target poora hua"
-  },
-  {
-   "bought_at": "10:43",
-   "hour": 10,
-   "features": {
-    "price": 290.95,
-    "dist_vwap_pct": 1.01,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.63,
-    "atr5_pct": 0.384,
-    "day_change_pct": 1.24
-   },
-   "ai_reason": "No clearly negative TXN-specific news. Headlines are sector commentary (Micron beat), generic market mood, or positive for TXN (up 5.4%, analog recovery outlook).",
-   "amount": 25.0,
-   "symbol": "TXN",
-   "sold_on": "2026-12-18",
-   "sold_at": "11:51",
-   "result_pct": 1.46,
-   "pnl_usd": 0.37,
-   "exit_reason": "munafe ka target poora hua"
-  },
-  {
-   "bought_at": "11:35",
-   "hour": 11,
-   "features": {
-    "price": 131.82,
-    "dist_vwap_pct": 1.46,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.21,
-    "atr5_pct": 0.302,
-    "day_change_pct": 4.77
-   },
-   "ai_reason": "Headlines are positive or generic: Cisco led a Dow rally, and the other items are sector commentary or a 'is it a buy' question. No lawsuit, downgrade, earnings miss, guidance cut, or fraud about CSCO.",
-   "amount": 24.95,
+   "bought_at": "adopted",
+   "hour": null,
+   "features": null,
+   "ai_reason": null,
+   "amount": null,
    "symbol": "CSCO",
    "sold_on": "2026-12-18",
-   "sold_at": "12:49",
-   "result_pct": -0.69,
-   "pnl_usd": -0.17,
-   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+   "sold_at": "15:50",
+   "result_pct": -0.59,
+   "pnl_usd": -0.15,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   }
  ],
  "lessons": [
@@ -361,6 +299,10 @@
   {
    "date": "2026-12-17",
    "lesson": "Jo trades loss mein gayi, woh breakout par kharidne ke baad jaldi ulat gayi (DHR aur AVGO, dono stop-loss par bechi gayi). Aik rule yeh badlo: breakout par turant entry lene ki bajaye pehle chhote pullback ya confirmation candle ka intezar karo."
+  },
+  {
+   "date": "2026-12-18",
+   "lesson": "Dono trades is liye nuksan mein gaye kyunki entry ka koi record nahi tha aur dono ko din khatam hone par 15:50 par bina kisi wajah ke band kiya gaya. Aik rule badlo: koi bhi trade tab hi lo jab entry ka time, features aur AI reason record ho, warna us trade ko skip karo."
   }
  ],
  "days": [
@@ -429,6 +371,12 @@
    "trades": 7,
    "wins": 5,
    "pnl_usd": 0.74
+  },
+  {
+   "date": "2026-12-18",
+   "trades": 2,
+   "wins": 0,
+   "pnl_usd": -0.2
   }
  ],
  "open": {
@@ -473,23 +421,26 @@
  },
  "today": {
   "date": "2026-12-18",
-  "realized": 0.45,
-  "ai_calls": 6,
+  "realized": -0.2,
+  "ai_calls": 0,
   "cooldown": {
-   "DHR": 1797610399.7799697,
-   "CSCO": 1797616197.7716002
+   "AMZN": 1797627055.1208718,
+   "CSCO": 1797627055.6269488
   },
   "universe": [
    "META",
    "AMZN",
+   "TSLA",
    "AVGO",
    "AMD",
+   "QCOM",
    "TXN",
    "CSCO",
    "PANW",
    "ANET",
    "TMO",
-   "DHR"
+   "DHR",
+   "PG"
   ]
  },
  "halal_cache": {
@@ -510,17 +461,17 @@
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 36.8% of market cap",
+   "why": "debt too high: 36.3% of market cap",
    "date": "2026-12-18"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 34.7% of market cap",
+   "why": "debt too high: 34.4% of market cap",
    "date": "2026-12-18"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 33.4% of market cap",
+   "why": "debt too high: 33.6% of market cap",
    "date": "2026-12-18"
   },
   "MSFT": {
