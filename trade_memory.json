@@ -379,46 +379,7 @@
    "pnl_usd": -0.2
   }
  ],
- "open": {
-  "AMZN": {
-   "stop_pct": 0.004,
-   "bought_at": "11:09",
-   "hour": 11,
-   "features": {
-    "price": 265.66,
-    "dist_vwap_pct": 0.95,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.94,
-    "atr5_pct": 0.246,
-    "day_change_pct": 1.84
-   },
-   "ai_reason": "NYC delivery-rule headlines are mixed, operational, and not a lawsuit, downgrade, earnings miss, or guidance cut. The other headlines are sector commentary or positive.",
-   "amount": 24.71,
-   "t": 1797610158.1288671,
-   "peak": 266.66
-  },
-  "CSCO": {
-   "stop_pct": 0.004,
-   "bought_at": "14:44",
-   "hour": 14,
-   "features": {
-    "price": 131.63,
-    "dist_vwap_pct": 0.78,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.4,
-    "atr5_pct": 0.18,
-    "day_change_pct": 4.61
-   },
-   "ai_reason": "Headlines are positive or generic: Cisco hit an all-time high, and the other items are sector commentary with no lawsuit, downgrade, earnings miss, or guidance cut for CSCO.",
-   "amount": 25.0,
-   "t": 1797623085.5498786,
-   "peak": 131.71
-  }
- },
+ "open": {},
  "today": {
   "date": "2026-12-18",
   "realized": -0.2,
