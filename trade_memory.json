@@ -263,6 +263,94 @@
    "result_pct": 0.31,
    "pnl_usd": 0.08,
    "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "10:28",
+   "hour": 10,
+   "features": {
+    "price": 235.53,
+    "dist_vwap_pct": 0.61,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.35,
+    "atr5_pct": 0.227,
+    "day_change_pct": 0.7
+   },
+   "ai_reason": "Headlines are positive or neutral for DHR (biotech order reacceleration, rally). The COO item is about ESAB, not DHR, and the sector and analyst pieces are generic.",
+   "amount": 25.0,
+   "symbol": "DHR",
+   "sold_on": "2026-12-18",
+   "sold_at": "11:13",
+   "result_pct": -0.05,
+   "pnl_usd": -0.01,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "10:24",
+   "hour": 10,
+   "features": {
+    "price": 712.41,
+    "dist_vwap_pct": 0.56,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.8,
+    "atr5_pct": 0.322,
+    "day_change_pct": 0.69
+   },
+   "ai_reason": "Headlines are positive or neutral sector and company commentary (demand recovery, capacity expansion, analyst picks). None describe a lawsuit, downgrade, earnings miss, guidance cut, or fraud.",
+   "amount": 25.0,
+   "symbol": "TMO",
+   "sold_on": "2026-12-18",
+   "sold_at": "11:43",
+   "result_pct": 1.06,
+   "pnl_usd": 0.26,
+   "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "10:43",
+   "hour": 10,
+   "features": {
+    "price": 290.95,
+    "dist_vwap_pct": 1.01,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.63,
+    "atr5_pct": 0.384,
+    "day_change_pct": 1.24
+   },
+   "ai_reason": "No clearly negative TXN-specific news. Headlines are sector commentary (Micron beat), generic market mood, or positive for TXN (up 5.4%, analog recovery outlook).",
+   "amount": 25.0,
+   "symbol": "TXN",
+   "sold_on": "2026-12-18",
+   "sold_at": "11:51",
+   "result_pct": 1.46,
+   "pnl_usd": 0.37,
+   "exit_reason": "munafe ka target poora hua"
+  },
+  {
+   "bought_at": "11:35",
+   "hour": 11,
+   "features": {
+    "price": 131.82,
+    "dist_vwap_pct": 1.46,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.21,
+    "atr5_pct": 0.302,
+    "day_change_pct": 4.77
+   },
+   "ai_reason": "Headlines are positive or generic: Cisco led a Dow rally, and the other items are sector commentary or a 'is it a buy' question. No lawsuit, downgrade, earnings miss, guidance cut, or fraud about CSCO.",
+   "amount": 24.95,
+   "symbol": "CSCO",
+   "sold_on": "2026-12-18",
+   "sold_at": "12:49",
+   "result_pct": -0.69,
+   "pnl_usd": -0.17,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
   }
  ],
  "lessons": [
@@ -343,18 +431,60 @@
    "pnl_usd": 0.74
   }
  ],
- "open": {},
+ "open": {
+  "AMZN": {
+   "stop_pct": 0.004,
+   "bought_at": "11:09",
+   "hour": 11,
+   "features": {
+    "price": 265.66,
+    "dist_vwap_pct": 0.95,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.94,
+    "atr5_pct": 0.246,
+    "day_change_pct": 1.84
+   },
+   "ai_reason": "NYC delivery-rule headlines are mixed, operational, and not a lawsuit, downgrade, earnings miss, or guidance cut. The other headlines are sector commentary or positive.",
+   "amount": 24.71,
+   "t": 1797610158.1288671,
+   "peak": 266.66
+  },
+  "CSCO": {
+   "stop_pct": 0.004,
+   "bought_at": "14:44",
+   "hour": 14,
+   "features": {
+    "price": 131.63,
+    "dist_vwap_pct": 0.78,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.4,
+    "atr5_pct": 0.18,
+    "day_change_pct": 4.61
+   },
+   "ai_reason": "Headlines are positive or generic: Cisco hit an all-time high, and the other items are sector commentary with no lawsuit, downgrade, earnings miss, or guidance cut for CSCO.",
+   "amount": 25.0,
+   "t": 1797623085.5498786,
+   "peak": 131.71
+  }
+ },
  "today": {
-  "date": "2026-12-17",
-  "realized": 0.74,
-  "ai_calls": 7,
+  "date": "2026-12-18",
+  "realized": 0.45,
+  "ai_calls": 6,
   "cooldown": {
-   "DHR": 1797522915.8179138,
-   "AVGO": 1797539752.4854743
+   "DHR": 1797610399.7799697,
+   "CSCO": 1797616197.7716002
   },
   "universe": [
    "META",
+   "AMZN",
    "AVGO",
+   "AMD",
+   "TXN",
    "CSCO",
    "PANW",
    "ANET",
@@ -366,32 +496,227 @@
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-17"
+   "date": "2026-12-18"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 43.5% of market cap",
-   "date": "2026-12-17"
+   "why": "debt too high: 42.9% of market cap",
+   "date": "2026-12-18"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-17"
+   "date": "2026-12-18"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 37.6% of market cap",
-   "date": "2026-12-17"
+   "why": "debt too high: 36.8% of market cap",
+   "date": "2026-12-18"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 35.0% of market cap",
-   "date": "2026-12-17"
+   "why": "debt too high: 34.7% of market cap",
+   "date": "2026-12-18"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 33.9% of market cap",
-   "date": "2026-12-17"
+   "why": "debt too high: 33.4% of market cap",
+   "date": "2026-12-18"
+  },
+  "MSFT": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "NVDA": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "GOOGL": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "META": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "AMZN": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "TSLA": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "AVGO": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ADBE": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "AMD": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "QCOM": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "TXN": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "INTC": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "CSCO": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "NOW": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "INTU": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "AMAT": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "LRCX": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "KLAC": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ASML": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ADI": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "MU": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "PANW": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ANET": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "JNJ": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "LLY": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "MRK": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "TMO": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "DHR": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ISRG": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "ABT": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "MDT": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "NKE": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "HD": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "PG": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "CAT": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "HON": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "LIN": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "XOM": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
+  },
+  "CVX": {
+   "ok": true,
+   "why": "passed",
+   "date": "2026-12-18"
   }
  }
 }
