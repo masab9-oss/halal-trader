@@ -421,6 +421,94 @@
    "result_pct": 0.01,
    "pnl_usd": 0.0,
    "exit_reason": "qeemat upar ja kar wapas aayi, munafa bachane ke liye becha"
+  },
+  {
+   "bought_at": "15:09",
+   "hour": 15,
+   "features": {
+    "price": 269.38,
+    "dist_vwap_pct": 0.37,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.3,
+    "atr5_pct": 0.095,
+    "day_change_pct": 0.26
+   },
+   "ai_reason": "Headlines are mixed to positive for AMZN (nuclear power deal, opening to outside AI agents). None is a lawsuit, downgrade, earnings miss, guidance cut, or fraud.",
+   "amount": 25.0,
+   "symbol": "AMZN",
+   "sold_on": "2026-12-21",
+   "sold_at": "15:51",
+   "result_pct": -0.02,
+   "pnl_usd": -0.0,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "13:20",
+   "hour": 13,
+   "features": {
+    "price": 230.83,
+    "dist_vwap_pct": 0.79,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.86,
+    "atr5_pct": 0.171,
+    "day_change_pct": 0.25
+   },
+   "ai_reason": "No clear negative company-specific news. Headlines are generic sector commentary or mixed, such as the 'Time to Take Profits?' piece and the analyst roundup.",
+   "amount": 25.0,
+   "symbol": "ANET",
+   "sold_on": "2026-12-21",
+   "sold_at": "15:51",
+   "result_pct": 0.0,
+   "pnl_usd": 0.0,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "15:09",
+   "hour": 15,
+   "features": {
+    "price": 132.18,
+    "dist_vwap_pct": 0.95,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.25,
+    "atr5_pct": 0.127,
+    "day_change_pct": 1.3
+   },
+   "ai_reason": "Headlines are sector comparisons, a Ciena-specific piece, and a mild valuation note (stock passed average price target). None is a lawsuit, downgrade, earnings miss, guidance cut, or fraud at Cisco.",
+   "amount": 24.98,
+   "symbol": "CSCO",
+   "sold_on": "2026-12-21",
+   "sold_at": "15:51",
+   "result_pct": -0.37,
+   "pnl_usd": -0.09,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "14:46",
+   "hour": 14,
+   "features": {
+    "price": 229.77,
+    "dist_vwap_pct": 0.41,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.68,
+    "atr5_pct": 0.046,
+    "day_change_pct": 1.1
+   },
+   "ai_reason": "Headlines are neutral to positive or generic (earnings call highlights, segment commentary, long-term return stats). None reports a lawsuit, downgrade, earnings miss, guidance cut, or other clear negative news about HON.",
+   "amount": 25.0,
+   "symbol": "HON",
+   "sold_on": "2026-12-21",
+   "sold_at": "15:51",
+   "result_pct": -0.13,
+   "pnl_usd": -0.03,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   }
  ],
  "lessons": [
@@ -435,6 +523,10 @@
   {
    "date": "2026-12-18",
    "lesson": "Dono trades is liye nuksan mein gaye kyunki entry ka koi record nahi tha aur dono ko din khatam hone par 15:50 par bina kisi wajah ke band kiya gaya. Aik rule badlo: koi bhi trade tab hi lo jab entry ka time, features aur AI reason record ho, warna us trade ko skip karo."
+  },
+  {
+   "date": "2026-12-21",
+   "lesson": "Jo trades nuksan mein gaye, unmein zyadatar breakout tha jis par volume bahut zyada spike tha (vol_ratio 2.5 se upar, jaise DHR 4.38, TXN 2.78, HON 2.68), yani overheated breakout par kharidari hui, aur kul nuksan lagbhag $0.21 raha. Isliye rule yeh hona chahiye ki vol_ratio 2.5 se upar ho to entry na lein, ya sirf pullback ke baad confirmation dekh kar hi lein, kyunki news ki jaanch se koi farq nahi pada."
   }
  ],
  "days": [
@@ -509,55 +601,25 @@
    "trades": 2,
    "wins": 0,
    "pnl_usd": -0.2
+  },
+  {
+   "date": "2026-12-21",
+   "trades": 10,
+   "wins": 3,
+   "pnl_usd": -0.21
   }
  ],
- "open": {
-  "ANET": {
-   "stop_pct": 0.004,
-   "bought_at": "13:20",
-   "hour": 13,
-   "features": {
-    "price": 230.83,
-    "dist_vwap_pct": 0.79,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.86,
-    "atr5_pct": 0.171,
-    "day_change_pct": 0.25
-   },
-   "ai_reason": "No clear negative company-specific news. Headlines are generic sector commentary or mixed, such as the 'Time to Take Profits?' piece and the analyst roundup.",
-   "amount": 25.0,
-   "t": 1797877213.6510563,
-   "peak": 231.395
-  },
-  "HON": {
-   "stop_pct": 0.004,
-   "bought_at": "14:46",
-   "hour": 14,
-   "features": {
-    "price": 229.77,
-    "dist_vwap_pct": 0.41,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 2.68,
-    "atr5_pct": 0.046,
-    "day_change_pct": 1.1
-   },
-   "ai_reason": "Headlines are neutral to positive or generic (earnings call highlights, segment commentary, long-term return stats). None reports a lawsuit, downgrade, earnings miss, guidance cut, or other clear negative news about HON.",
-   "amount": 25.0,
-   "t": 1797882408.1152146,
-   "peak": 229.93
-  }
- },
+ "open": {},
  "today": {
   "date": "2026-12-21",
-  "realized": -0.09,
-  "ai_calls": 8,
+  "realized": -0.21,
+  "ai_calls": 10,
   "cooldown": {
    "DHR": 1797871294.5443914,
-   "TXN": 1797877699.251385
+   "TXN": 1797877699.251385,
+   "AMZN": 1797886292.9785361,
+   "CSCO": 1797886293.6811857,
+   "HON": 1797886293.9679353
   },
   "universe": [
    "META",
