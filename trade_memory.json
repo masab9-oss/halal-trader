@@ -575,6 +575,72 @@
    "result_pct": 0.3,
    "pnl_usd": 0.08,
    "exit_reason": "qeemat upar ja kar wapas aayi, munafa bachane ke liye becha"
+  },
+  {
+   "bought_at": "12:49",
+   "hour": 12,
+   "features": {
+    "price": 385.73,
+    "dist_vwap_pct": 0.69,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.69,
+    "atr5_pct": 0.195,
+    "day_change_pct": 0.19
+   },
+   "ai_reason": "No headline is clearly negative for Broadcom (AVGO). The negative items concern Nvidia, AMD, and sector-wide chip export curbs, and the JPMorgan item is positive.",
+   "amount": 25.0,
+   "symbol": "AVGO",
+   "sold_on": "2026-12-22",
+   "sold_at": "15:51",
+   "result_pct": 0.57,
+   "pnl_usd": 0.14,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "14:36",
+   "hour": 14,
+   "features": {
+    "price": 229.12,
+    "dist_vwap_pct": 0.08,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.13,
+    "atr5_pct": 0.043,
+    "day_change_pct": -0.16
+   },
+   "ai_reason": "Headlines are neutral to positive: avionics growth, building automation gains, and generic value or retiree pieces. No lawsuit, downgrade, earnings miss, or guidance cut for HON.",
+   "amount": 25.0,
+   "symbol": "HON",
+   "sold_on": "2026-12-22",
+   "sold_at": "15:51",
+   "result_pct": 0.08,
+   "pnl_usd": 0.02,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "10:33",
+   "hour": 10,
+   "features": {
+    "price": 733.16,
+    "dist_vwap_pct": 0.67,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.32,
+    "atr5_pct": 0.332,
+    "day_change_pct": 0.45
+   },
+   "ai_reason": "No clear negative company-specific news (lawsuit, downgrade, miss, guidance cut). The regulatory headline is mixed commentary, and the stock is up 11% over 7 days.",
+   "amount": 25.0,
+   "symbol": "META",
+   "sold_on": "2026-12-22",
+   "sold_at": "15:51",
+   "result_pct": -0.22,
+   "pnl_usd": -0.05,
+   "exit_reason": "din khatam, raat ko share nahi rakhte"
   }
  ],
  "lessons": [
@@ -593,6 +659,10 @@
   {
    "date": "2026-12-21",
    "lesson": "Jo trades nuksan mein gaye, unmein zyadatar breakout tha jis par volume bahut zyada spike tha (vol_ratio 2.5 se upar, jaise DHR 4.38, TXN 2.78, HON 2.68), yani overheated breakout par kharidari hui, aur kul nuksan lagbhag $0.21 raha. Isliye rule yeh hona chahiye ki vol_ratio 2.5 se upar ho to entry na lein, ya sirf pullback ke baad confirmation dekh kar hi lein, kyunki news ki jaanch se koi farq nahi pada."
+  },
+  {
+   "date": "2026-12-22",
+   "lesson": "Jin breakout trades mein volume bohat zyada tha (PANW 2.29, TMO 4.17), wahi paise doobe, kyunki qeemat breakout ke baad jaldi gir gayi. Ek rule yeh honi chahiye: volume ratio 2 se zyada ho to breakout par kharidari na karein, sirf normal volume wale breakout lein."
   }
  ],
  "days": [
@@ -673,74 +743,23 @@
    "trades": 10,
    "wins": 3,
    "pnl_usd": -0.21
+  },
+  {
+   "date": "2026-12-22",
+   "trades": 6,
+   "wins": 3,
+   "pnl_usd": -0.12
   }
  ],
- "open": {
-  "META": {
-   "stop_pct": 0.005,
-   "bought_at": "10:33",
-   "hour": 10,
-   "features": {
-    "price": 733.16,
-    "dist_vwap_pct": 0.67,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.32,
-    "atr5_pct": 0.332,
-    "day_change_pct": 0.45
-   },
-   "ai_reason": "No clear negative company-specific news (lawsuit, downgrade, miss, guidance cut). The regulatory headline is mixed commentary, and the stock is up 11% over 7 days.",
-   "amount": 25.0,
-   "t": 1797953587.6245887,
-   "peak": 735.78
-  },
-  "AVGO": {
-   "stop_pct": 0.004,
-   "bought_at": "12:49",
-   "hour": 12,
-   "features": {
-    "price": 385.73,
-    "dist_vwap_pct": 0.69,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 1.69,
-    "atr5_pct": 0.195,
-    "day_change_pct": 0.19
-   },
-   "ai_reason": "No headline is clearly negative for Broadcom (AVGO). The negative items concern Nvidia, AMD, and sector-wide chip export curbs, and the JPMorgan item is positive.",
-   "amount": 25.0,
-   "t": 1797961795.2535956,
-   "peak": 388.43
-  },
-  "HON": {
-   "stop_pct": 0.004,
-   "bought_at": "14:36",
-   "hour": 14,
-   "features": {
-    "price": 229.12,
-    "dist_vwap_pct": 0.08,
-    "ema_up": true,
-    "breakout": true,
-    "green": true,
-    "vol_ratio": 2.13,
-    "atr5_pct": 0.043,
-    "day_change_pct": -0.16
-   },
-   "ai_reason": "Headlines are neutral to positive: avionics growth, building automation gains, and generic value or retiree pieces. No lawsuit, downgrade, earnings miss, or guidance cut for HON.",
-   "amount": 25.0,
-   "t": 1797968196.9208736,
-   "peak": 229.185
-  }
- },
+ "open": {},
  "today": {
   "date": "2026-12-22",
-  "realized": -0.23,
+  "realized": -0.12,
   "ai_calls": 6,
   "cooldown": {
    "PANW": 1797955762.3967452,
-   "TMO": 1797966263.9382648
+   "TMO": 1797966263.9382648,
+   "META": 1797972682.8819096
   },
   "universe": [
    "META",
