@@ -509,6 +509,72 @@
    "result_pct": -0.13,
    "pnl_usd": -0.03,
    "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "11:05",
+   "hour": 11,
+   "features": {
+    "price": 494.47,
+    "dist_vwap_pct": 1.23,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.29,
+    "atr5_pct": 0.429,
+    "day_change_pct": 0.89
+   },
+   "ai_reason": "Headlines are neutral or positive for PANW (demand pull-forward, AI-driven cyber demand). No lawsuit, downgrade, earnings miss, guidance cut, or fraud is reported.",
+   "amount": 25.0,
+   "symbol": "PANW",
+   "sold_on": "2026-12-22",
+   "sold_at": "11:09",
+   "result_pct": -0.72,
+   "pnl_usd": -0.18,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "12:13",
+   "hour": 12,
+   "features": {
+    "price": 720.02,
+    "dist_vwap_pct": 0.12,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 4.17,
+    "atr5_pct": 0.049,
+    "day_change_pct": -0.48
+   },
+   "ai_reason": "Headlines are positive or neutral (capacity expansion, demand recovery, BofA recovery view). No lawsuit, downgrade, earnings miss, or guidance cut for TMO.",
+   "amount": 25.0,
+   "symbol": "TMO",
+   "sold_on": "2026-12-22",
+   "sold_at": "14:04",
+   "result_pct": -0.51,
+   "pnl_usd": -0.13,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "12:49",
+   "hour": 12,
+   "features": {
+    "price": 224.65,
+    "dist_vwap_pct": 0.39,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.2,
+    "atr5_pct": 0.185,
+    "day_change_pct": 1.08
+   },
+   "ai_reason": "Headlines are generic commentary, sector mood, or positive Cisco news. None reports a lawsuit, downgrade, earnings miss, guidance cut, or fraud at Arista.",
+   "amount": 25.0,
+   "symbol": "ANET",
+   "sold_on": "2026-12-22",
+   "sold_at": "14:28",
+   "result_pct": 0.3,
+   "pnl_usd": 0.08,
+   "exit_reason": "qeemat upar ja kar wapas aayi, munafa bachane ke liye becha"
   }
  ],
  "lessons": [
@@ -609,17 +675,72 @@
    "pnl_usd": -0.21
   }
  ],
- "open": {},
+ "open": {
+  "META": {
+   "stop_pct": 0.005,
+   "bought_at": "10:33",
+   "hour": 10,
+   "features": {
+    "price": 733.16,
+    "dist_vwap_pct": 0.67,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.32,
+    "atr5_pct": 0.332,
+    "day_change_pct": 0.45
+   },
+   "ai_reason": "No clear negative company-specific news (lawsuit, downgrade, miss, guidance cut). The regulatory headline is mixed commentary, and the stock is up 11% over 7 days.",
+   "amount": 25.0,
+   "t": 1797953587.6245887,
+   "peak": 735.78
+  },
+  "AVGO": {
+   "stop_pct": 0.004,
+   "bought_at": "12:49",
+   "hour": 12,
+   "features": {
+    "price": 385.73,
+    "dist_vwap_pct": 0.69,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.69,
+    "atr5_pct": 0.195,
+    "day_change_pct": 0.19
+   },
+   "ai_reason": "No headline is clearly negative for Broadcom (AVGO). The negative items concern Nvidia, AMD, and sector-wide chip export curbs, and the JPMorgan item is positive.",
+   "amount": 25.0,
+   "t": 1797961795.2535956,
+   "peak": 388.43
+  },
+  "HON": {
+   "stop_pct": 0.004,
+   "bought_at": "14:36",
+   "hour": 14,
+   "features": {
+    "price": 229.12,
+    "dist_vwap_pct": 0.08,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 2.13,
+    "atr5_pct": 0.043,
+    "day_change_pct": -0.16
+   },
+   "ai_reason": "Headlines are neutral to positive: avionics growth, building automation gains, and generic value or retiree pieces. No lawsuit, downgrade, earnings miss, or guidance cut for HON.",
+   "amount": 25.0,
+   "t": 1797968196.9208736,
+   "peak": 229.185
+  }
+ },
  "today": {
-  "date": "2026-12-21",
-  "realized": -0.21,
-  "ai_calls": 10,
+  "date": "2026-12-22",
+  "realized": -0.23,
+  "ai_calls": 6,
   "cooldown": {
-   "DHR": 1797871294.5443914,
-   "TXN": 1797877699.251385,
-   "AMZN": 1797886292.9785361,
-   "CSCO": 1797886293.6811857,
-   "HON": 1797886293.9679353
+   "PANW": 1797955762.3967452,
+   "TMO": 1797966263.9382648
   },
   "universe": [
    "META",
@@ -627,14 +748,12 @@
    "TSLA",
    "AVGO",
    "AMD",
-   "QCOM",
    "TXN",
    "CSCO",
    "PANW",
    "ANET",
    "TMO",
    "DHR",
-   "PG",
    "HON"
   ]
  },
@@ -642,227 +761,227 @@
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 43.3% of market cap",
-   "date": "2026-12-21"
+   "why": "debt too high: 42.3% of market cap",
+   "date": "2026-12-22"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 37.0% of market cap",
-   "date": "2026-12-21"
+   "why": "debt too high: 36.7% of market cap",
+   "date": "2026-12-22"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 34.4% of market cap",
-   "date": "2026-12-21"
+   "why": "debt too high: 34.6% of market cap",
+   "date": "2026-12-22"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 33.3% of market cap",
-   "date": "2026-12-21"
+   "why": "debt too high: 34.2% of market cap",
+   "date": "2026-12-22"
   },
   "MSFT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "NVDA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "GOOGL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "META": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "AMZN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "TSLA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "AVGO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ADBE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "AMD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "QCOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "TXN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "INTC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "CSCO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "NOW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "INTU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "AMAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "LRCX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "KLAC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ASML": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ADI": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "MU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "PANW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ANET": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "JNJ": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "LLY": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "MRK": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "TMO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "DHR": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ISRG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "ABT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "MDT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "NKE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "HD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "PG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "CAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "HON": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "LIN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "XOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   "CVX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   }
  }
 }
