@@ -641,6 +641,72 @@
    "result_pct": -0.22,
    "pnl_usd": -0.05,
    "exit_reason": "din khatam, raat ko share nahi rakhte"
+  },
+  {
+   "bought_at": "11:25",
+   "hour": 11,
+   "features": {
+    "price": 500.63,
+    "dist_vwap_pct": 0.96,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.29,
+    "atr5_pct": 0.21,
+    "day_change_pct": 1.36
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "symbol": "PANW",
+   "sold_on": "2026-12-23",
+   "sold_at": "11:45",
+   "result_pct": -0.47,
+   "pnl_usd": -0.12,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "11:55",
+   "hour": 11,
+   "features": {
+    "price": 107.11,
+    "dist_vwap_pct": 0.27,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.26,
+    "atr5_pct": 0.083,
+    "day_change_pct": 0.29
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "symbol": "ABT",
+   "sold_on": "2026-12-23",
+   "sold_at": "13:17",
+   "result_pct": -0.46,
+   "pnl_usd": -0.11,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
+  },
+  {
+   "bought_at": "11:33",
+   "hour": 11,
+   "features": {
+    "price": 131.85,
+    "dist_vwap_pct": 0.12,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.52,
+    "atr5_pct": 0.12,
+    "day_change_pct": 1.13
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "symbol": "CSCO",
+   "sold_on": "2026-12-23",
+   "sold_at": "14:10",
+   "result_pct": -0.41,
+   "pnl_usd": -0.1,
+   "exit_reason": "qeemat neeche gayi, nuksan chhota rakhne ke liye becha"
   }
  ],
  "lessons": [
@@ -751,28 +817,107 @@
    "pnl_usd": -0.12
   }
  ],
- "open": {},
+ "open": {
+  "ISRG": {
+   "stop_pct": 0.004,
+   "bought_at": "11:53",
+   "hour": 11,
+   "features": {
+    "price": 433.98,
+    "dist_vwap_pct": 0.31,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.86,
+    "atr5_pct": 0.09,
+    "day_change_pct": -0.03
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "t": 1798044807.6582124,
+   "peak": 436.415
+  },
+  "META": {
+   "stop_pct": 0.004,
+   "bought_at": "12:15",
+   "hour": 12,
+   "features": {
+    "price": 729.73,
+    "dist_vwap_pct": 0.17,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.52,
+    "atr5_pct": 0.155,
+    "day_change_pct": -0.74
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 24.96,
+   "t": 1798046141.600849,
+   "peak": 732.1
+  },
+  "DHR": {
+   "stop_pct": 0.004,
+   "bought_at": "13:20",
+   "hour": 13,
+   "features": {
+    "price": 237.2,
+    "dist_vwap_pct": 0.2,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.31,
+    "atr5_pct": 0.037,
+    "day_change_pct": -0.41
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 25.0,
+   "t": 1798050001.9589899,
+   "peak": 237.62
+  },
+  "AVGO": {
+   "stop_pct": 0.004,
+   "bought_at": "14:50",
+   "hour": 14,
+   "features": {
+    "price": 396.56,
+    "dist_vwap_pct": 0.38,
+    "ema_up": true,
+    "breakout": true,
+    "green": true,
+    "vol_ratio": 1.35,
+    "atr5_pct": 0.097,
+    "day_change_pct": 3.1
+   },
+   "ai_reason": "rules only (AI problem)",
+   "amount": 24.97,
+   "t": 1798055435.2893732,
+   "peak": 396.62
+  }
+ },
  "today": {
-  "date": "2026-12-22",
-  "realized": -0.12,
-  "ai_calls": 6,
+  "date": "2026-12-23",
+  "realized": -0.33,
+  "ai_calls": 7,
   "cooldown": {
-   "PANW": 1797955762.3967452,
-   "TMO": 1797966263.9382648,
-   "META": 1797972682.8819096
+   "PANW": 1798044323.9925473,
+   "ABT": 1798049879.8158228,
+   "CSCO": 1798053021.3489072
   },
   "universe": [
    "META",
    "AMZN",
    "TSLA",
    "AVGO",
-   "AMD",
    "TXN",
    "CSCO",
    "PANW",
    "ANET",
    "TMO",
    "DHR",
+   "ISRG",
+   "ABT",
+   "PG",
    "HON"
   ]
  },
@@ -780,227 +925,227 @@
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 42.3% of market cap",
-   "date": "2026-12-22"
+   "why": "debt too high: 42.2% of market cap",
+   "date": "2026-12-23"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 36.7% of market cap",
-   "date": "2026-12-22"
+   "why": "debt too high: 36.5% of market cap",
+   "date": "2026-12-23"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 34.6% of market cap",
-   "date": "2026-12-22"
+   "why": "debt too high: 34.4% of market cap",
+   "date": "2026-12-23"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 34.2% of market cap",
-   "date": "2026-12-22"
+   "why": "debt too high: 34.3% of market cap",
+   "date": "2026-12-23"
   },
   "MSFT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "NVDA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "GOOGL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "META": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "AMZN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "TSLA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "AVGO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ADBE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "AMD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "QCOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "TXN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "INTC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "CSCO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "NOW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "INTU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "AMAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "LRCX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "KLAC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ASML": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ADI": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "MU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "PANW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ANET": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "JNJ": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "LLY": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "MRK": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "TMO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "DHR": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ISRG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "ABT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "MDT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "NKE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "HD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "PG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "CAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "HON": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "LIN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "XOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   "CVX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   }
  }
 }
