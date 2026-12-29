@@ -909,20 +909,20 @@
    "trades": 7,
    "wins": 2,
    "pnl_usd": -0.13
+  },
+  {
+   "date": "2026-12-29",
+   "trades": 0,
+   "wins": 0,
+   "pnl_usd": 0
   }
  ],
  "open": {},
  "today": {
-  "date": "2026-12-23",
-  "realized": -0.13,
-  "ai_calls": 7,
-  "cooldown": {
-   "PANW": 1798044323.9925473,
-   "ABT": 1798049879.8158228,
-   "CSCO": 1798053021.3489072,
-   "DHR": 1798058229.3203664,
-   "META": 1798059072.605334
-  },
+  "date": "2026-12-29",
+  "realized": 0.0,
+  "ai_calls": 0,
+  "cooldown": {},
   "universe": [
    "META",
    "AMZN",
@@ -937,234 +937,235 @@
    "ISRG",
    "ABT",
    "PG",
-   "HON"
+   "HON",
+   "CVX"
   ]
  },
  "halal_cache": {
   "AAPL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "PFE": {
    "ok": false,
-   "why": "debt too high: 42.2% of market cap",
-   "date": "2026-12-23"
+   "why": "debt too high: 41.6% of market cap",
+   "date": "2026-12-29"
   },
   "PEP": {
    "ok": false,
    "why": "business type not allowed: consumer defensive beverages - non-alcoholic",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "DE": {
    "ok": false,
-   "why": "debt too high: 36.5% of market cap",
-   "date": "2026-12-23"
+   "why": "debt too high: 36.2% of market cap",
+   "date": "2026-12-29"
   },
   "LOW": {
    "ok": false,
-   "why": "debt too high: 34.4% of market cap",
-   "date": "2026-12-23"
+   "why": "debt too high: 34.1% of market cap",
+   "date": "2026-12-29"
   },
   "CRM": {
    "ok": false,
-   "why": "debt too high: 34.3% of market cap",
-   "date": "2026-12-23"
+   "why": "debt too high: 34.0% of market cap",
+   "date": "2026-12-29"
   },
   "MSFT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "NVDA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "GOOGL": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "META": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "AMZN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "TSLA": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "AVGO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ADBE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "AMD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "QCOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "TXN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "INTC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "CSCO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "NOW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "INTU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "AMAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "LRCX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "KLAC": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ASML": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ADI": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "MU": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "PANW": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ANET": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "JNJ": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "LLY": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "MRK": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "TMO": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "DHR": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ISRG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "ABT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "MDT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "NKE": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "HD": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "PG": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "CAT": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "HON": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "LIN": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "XOM": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "CVX": {
    "ok": true,
    "why": "passed",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   }
  }
 }
